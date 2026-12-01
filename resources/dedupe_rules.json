@@ -1,0 +1,55 @@
+{
+ "schema": "citation/resources/dedupe_rules/v1",
+ "note": "本文件与 scripts/dedupe_library.py 的 compare()/_guard() 一一对应。改判据必须两边同时改，否则规则表与行为会分叉。",
+ "title_normalization": {
+  "steps": ["unicodedata.NFKC", "strip combining marks", "lowercase", "remove inline markup <...>", "keep only [a-z0-9] and CJK ranges"],
+  "title_core": "去掉副标题（分隔符 ': ' '：' '——' '—' '--'）。仅当主干归一长度 >= 12 时才切，避免把短标题切没。"
+ },
+ "rules": [
+  {"id": "D1", "name": "DOI 完全一致", "strength": "strong", "relation": "exact_duplicate",
+   "test": "norm_doi(a.doi) == norm_doi(b.doi) and both non-empty",
+   "why": "DOI 是注册机构的唯一标识；一致即同一著作的最强证据"},
+  {"id": "D2", "name": "arXiv 完全一致", "strength": "strong", "relation": "exact_duplicate",
+   "test": "norm_arxiv(a.arxiv) == norm_arxiv(b.arxiv), 去版本后缀 vN",
+   "why": "同一预印本的不同版本"},
+  {"id": "D3", "name": "ISBN / PMID 一致", "strength": "strong", "relation": "exact_duplicate",
+   "test": "isbn or pmid equal (case-insensitive)",
+   "why": "图书与生物医学文献的权威标识"},
+  {"id": "D4", "name": "归一标题完全一致", "strength": "strong", "relation": "exact_duplicate",
+   "test": "norm_title(a.title) == norm_title(b.title) and both non-empty",
+   "why": "不同库导出的同一条目常只差大小写/标点/全半角"},
+  {"id": "D5", "name": "标题主干 + 首作者一致", "strength": "strong", "relation": "same_work_version",
+   "test": "norm_title_core(a.title) == norm_title_core(b.title) and first_author(a) == first_author(b) and both non-empty",
+   "why": "预印本与正式版常在标题上加/删副标题"},
+  {"id": "D6", "name": "中英题名互认", "strength": "strong", "relation": "translation_duplicate",
+   "test": "norm_title(a.title) == norm_title(b.title_alt) or 反向，且 |year 差| <= 1",
+   "precedence": "必须先于标题差异护栏判定（中英标题归一后本就不相似，作者因罗马化也不同）",
+   "why": "CNKI 等中文库常同时给中文题名与英文题名"},
+  {"id": "D7", "name": "高相似 + 同首作者 + 同年", "strength": "medium", "relation": "reexport_variant",
+   "test": "title_similarity >= 0.93 and first_author equal and |year 差| <= 1"},
+  {"id": "D8", "name": "高相似 + 同年 + 同刊名", "strength": "medium", "relation": "reexport_variant",
+   "test": "title_similarity >= 0.90 and |year 差| <= 1 and norm_title(container) equal"},
+  {"id": "D9", "name": "作者+年+刊+卷期一致", "strength": "medium", "relation": "reexport_variant",
+   "test": "first_author equal and |year 差| <= 1 and container equal and volume equal and issue equal",
+   "why": "同一篇论文从两个数据库导出时字段组合高度一致"},
+  {"id": "D10", "name": "弱相似（需人工确认）", "strength": "weak", "relation": "candidate_needs_review",
+   "test": "title_similarity >= 0.85 and |year 差| <= 1 and both have no DOI",
+   "default_action": "不自动合并；写入 pairs 且 marked deferred=weak-needs-human"}
+ ],
+ "guards": [
+  {"id": "G1", "rule": "双方 DOI 均非空且不同 -> 不并",
+   "exception": "标题归一完全一致时放行到 weak（可能是版本 DOI 差异），并记 doi-conflict-but-identical-title"},
+  {"id": "G2", "rule": "年份差 > 1 且无 D1/D2/D3 -> 不并"},
+  {"id": "G3", "rule": "首作者都非空且不同，且无 D1/D2/D3/D6 -> 不并",
+   "why": "防止把同姓不同人的论文并成一条"},
+  {"id": "G4", "rule": "归一标题相似 < 0.85 -> 不并"},
+  {"id": "G5", "rule": "一方是 erratum/corrigendum/comment/reply/勘误/撤稿，另一方不是 -> 不并"}
+ ],
+ "anti_transitive": "不做传递闭包。A~B、B~C 不推出 A~C 可合并；每个候选簇逐对过判据 + 护栏。",
+ "merge_policy": {
+  "canonical_selection": "completeness_score 最高者（DOI 4 分、title/authors 各 3 分、year/pages 各 2 分…），同分取 id 小者",
+  "field_fill": "只填空位，不覆盖规范记录的已有值",
+  "preserve": ["alternate_titles", "alternate_ids", "version_chain", "merge_evidence", "source_ids", "keys"],
+  "conflict": "DOI 冲突保留规范记录 DOI，其余进 alternate_ids，并写 warnings[doi_conflict_after_merge]"
+ }
+}

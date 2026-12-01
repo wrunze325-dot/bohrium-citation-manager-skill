@@ -1,0 +1,256 @@
+{
+ "schema": "citation/selftest/v1",
+ "total": 34,
+ "passed": 34,
+ "failed": 0,
+ "all_passed": true,
+ "positive": {
+  "total": 18,
+  "passed": 18
+ },
+ "defect": {
+  "total": 16,
+  "passed": 16
+ },
+ "results": [
+  {
+   "id": "P01_basic_renumber",
+   "kind": "positive",
+   "desc": "基础用例：去重 + 连续编号 + 引用点守恒",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P02_marker_dialects",
+   "kind": "positive",
+   "desc": "多方言标记：方括号/上标/LaTeX/全角 同时存在",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P03_no_reference_list",
+   "kind": "positive",
+   "desc": "原稿没有文献表：应新建而不是崩",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P04_author_year_mode",
+   "kind": "positive",
+   "desc": "著者-出版年制：按字母序编号，标记不误改",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P05_idempotent",
+   "kind": "positive",
+   "desc": "幂等：同一份成品再跑一次编号不变",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P06_range_compression",
+   "kind": "positive",
+   "desc": "编号分组压缩：连续 >=3 个压成区间",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P07_format_roundtrip",
+   "kind": "positive",
+   "desc": "格式往返：BibTeX -> 规范记录 -> 五种样式，字段不丢",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D01_orphan_number",
+   "kind": "defect",
+   "desc": "悬空编号：正文 [9] 在文献表中不存在 -> 必须报告",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D02_dangling_citekey",
+   "kind": "defect",
+   "desc": "悬空 LaTeX 键：\\cite{nokey} 不在库中 -> 必须报告",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D03_unreadable_manuscript",
+   "kind": "defect",
+   "desc": "损坏的 docx -> status=failed 且写原因，不编造内容",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D04_empty_library",
+   "kind": "defect",
+   "desc": "空文献库 -> 诚实 partial，不声称成功",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D05_false_duplicate_guard",
+   "kind": "defect",
+   "desc": "同作者不同论文不得误合并（护栏 G3/G4）",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D06_translation_duplicate",
+   "kind": "defect",
+   "desc": "中英题名重复：应识别为 translation_duplicate",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D07_preprint_version",
+   "kind": "defect",
+   "desc": "预印本与正式版：识别为版本关系并保留版本链",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D08_code_fence_not_citation",
+   "kind": "defect",
+   "desc": "代码块/URL 里的方括号不得当成引用",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D09_nonconsecutive_input",
+   "kind": "defect",
+   "desc": "输入编号 1/3/5 不连续 -> 必须重排成 1/2/3",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D10_contract_unmet_honest",
+   "kind": "defect",
+   "desc": "未知契约字段：按类型给事实摘要并标 inferred（不留 null），数值型无法推断才留空并说明",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D11_verification_honesty",
+   "kind": "defect",
+   "desc": "离线不得声称 verified_external",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D12_no_manuscript",
+   "kind": "defect",
+   "desc": "只有文献库没有稿件 -> failed 并说明",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D13_uncited_entry",
+   "kind": "defect",
+   "desc": "文献表里有正文从未引用的条目 -> 必须显式列出",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D14_fullwidth_and_cnki",
+   "kind": "defect",
+   "desc": "CNKI 字段式导出 + 全角标点",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D15_result_serializable",
+   "kind": "defect",
+   "desc": "成品 result.json 必须可解析且含 case_id",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P08_docx_superscript",
+   "kind": "positive",
+   "desc": "docx 上标引用：读成 ^[n]^ 并能识别/保真",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D16_tex_no_list_append",
+   "kind": "defect",
+   "desc": "LaTeX + \\bibliography：不得往 .tex 里追加文献表",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P09_gap_insertion",
+   "kind": "positive",
+   "desc": "论断缺口真插入：有强匹配时把引用插到句末标点前，并留打分依据",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P10_structure_and_actions",
+   "kind": "positive",
+   "desc": "结构清单 + 六类动作 都在结果里可用",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P11_semantic_workflow",
+   "kind": "positive",
+   "desc": "论断—文献语义匹配：dossier 证据 + 判断合并",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P12_docx_roundtrip",
+   "kind": "positive",
+   "desc": "docx 稿件：交付可编辑的 revised_manuscript.docx，只改文档文本、其余 part 字节不变",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P13_pdf_input",
+   "kind": "positive",
+   "desc": "PDF 稿件：能抽文字层并完成引用整理；无后端时如实降级",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P14_full_semantic_coverage",
+   "kind": "positive",
+   "desc": "全部已有引用—文献对与缺引论断均进入语义底稿；合并后覆盖完整且报告同步",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P15_real_pdf_png_preview",
+   "kind": "positive",
+   "desc": "平台 office-renderer 已生成真实 PDF 时：校验 PDF 并生成真实首页 PNG，登记哈希",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P16_nested_output_contract",
+   "kind": "positive",
+   "desc": "嵌套 output_contract：同时提供真实嵌套对象与兼容审计点号键，类型和值一致",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P17_semantic_audit_status_decoupled",
+   "kind": "positive",
+   "desc": "语义审计待完成必须可见，但不得覆盖已通过的机械交付状态",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P18_agent_decisions_change_manuscript",
+   "kind": "positive",
+   "desc": "Agent support 实际补引；no_support 撤销自动插入；二次运行保持编号与保真",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "note": "本报告是本地缺陷注入自测，不是平台评分，也不是正式案例结果。"
+}

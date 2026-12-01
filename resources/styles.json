@@ -1,0 +1,100 @@
+{
+ "schema": "citation/resources/styles/v1",
+ "note": "本文件描述目标样式的渲染约定，与 scripts/cite_lib.py 的 _render_* 函数对应。改模板必须同时改代码。",
+ "aliases": {
+  "gbt7714-2015": ["gbt7714", "gbt", "gb/t 7714", "gb/t 7714-2015", "gb7714", "国标", "顺序编码制"],
+  "apa-7": ["apa", "apa7", "apa-7", "apa 7", "apa7th", "apa 7th"],
+  "ieee": ["ieee", "numeric"],
+  "mla-9": ["mla", "mla9", "mla-9"],
+  "vancouver": ["vancouver", "温哥华"]
+ },
+ "numbered_systems": ["gbt7714-2015", "ieee", "vancouver"],
+ "author_year_systems": ["apa-7", "mla-9"],
+ "styles": {
+  "gbt7714-2015": {
+   "name": "GB/T 7714—2015 顺序编码制",
+   "max_authors": 3,
+   "truncation": "中文用『等』，西文用『et al』",
+   "author_form": "西文 姓全大写 + 名首字母无点（SMITH J A）；中文姓名原样",
+   "templates": {
+    "article-journal": "作者. 题名[J]. 刊名, 年, 卷(期): 起止页码. DOI.",
+    "article-newspaper": "作者. 题名[N]. 报纸名, 年-月-日(版次).",
+    "paper-conference": "作者. 题名[C]//论文集名. 出版地: 出版者, 年: 起止页码.",
+    "book": "作者. 书名[M]. 版本. 出版地: 出版者, 年.",
+    "chapter": "作者. 章节题名[M]//书名. 出版地: 出版者, 年: 页码.",
+    "thesis": "作者. 题名[D]. 保存地: 保存单位, 年.",
+    "report": "作者. 题名[R]. 出版地: 出版者, 年.",
+    "standard": "标准编号 标准名称[S]. 出版地: 出版者, 年.",
+    "patent": "专利申请者. 专利题名[P]. 专利国别, 专利号, 年.",
+    "dataset": "作者. 数据集名[DS/OL]. 出版者, 年. URL.",
+    "webpage": "作者. 题名[EB/OL]. (发布日期)[引用日期]. URL.",
+    "preprint": "作者. 题名[J/OL]. 预印本平台, 年. DOI."
+   },
+   "electronic_marker": "有 URL 时在类型码后加 /OL；仅有 DOI 时不加",
+   "type_codes": {"article-journal": "J", "article-magazine": "J", "article-newspaper": "N",
+                  "paper-conference": "C", "book": "M", "chapter": "M", "thesis": "D",
+                  "report": "R", "standard": "S", "patent": "P", "dataset": "DS",
+                  "webpage": "EB", "preprint": "J", "software": "CP", "manuscript": "A",
+                  "entry-encyclopedia": "M", "other": "Z"},
+   "doi_form": "DOI: {doi}（保留原始大小写）"
+  },
+  "apa-7": {
+   "name": "APA 第 7 版（著者-出版年制）",
+   "max_authors": 20,
+   "truncation": "超过 20 位时列前 19 位 + … + 最后一位；本次实现为前 20 位 + et al（见限制）",
+   "author_form": "姓, 名首字母. （Smith, J. A.）；两位用 & 连接",
+   "templates": {
+    "article-journal": "作者. (年). 题名. 刊名, 卷(期), 起止页码. https://doi.org/xxx",
+    "book": "作者. (年). 书名. 出版者.",
+    "chapter": "作者. (年). 章节题名. In 书名. 出版者.",
+    "webpage": "作者. (年). 题名. 站点名. URL"
+   },
+   "page_dash": "en dash (–)",
+   "doi_form": "https://doi.org/{doi}",
+   "in_text": "(Smith, 2020) / (Smith & Jones, 2020) / (Smith et al., 2020)；中文（张三，2020）"
+  },
+  "ieee": {
+   "name": "IEEE（顺序编码制）",
+   "max_authors": 6,
+   "truncation": "超过 6 位列前 6 位 + et al",
+   "author_form": "名首字母. 姓（J. A. Smith）；两位用 and 连接",
+   "templates": {
+    "article-journal": "[n] 作者, \"题名,\" 刊名, vol. 卷, no. 期, pp. 起-止, 年. doi:xxx",
+    "book": "[n] 作者, 书名. 出版者, 年.",
+    "paper-conference": "[n] 作者, \"题名,\" in 论文集, 年, pp. 起-止."
+   },
+   "page_dash": "en dash (–)",
+   "doi_form": "doi:{doi}"
+  },
+  "mla-9": {
+   "name": "MLA 第 9 版（著者-出版年制 / Works Cited）",
+   "max_authors": 3,
+   "truncation": "超过 3 位用首作者 + et al",
+   "author_form": "姓, 名（Smith, John, and Mary Jones）",
+   "templates": {
+    "article-journal": "作者. \"题名.\" 刊名, vol. 卷, no. 期, 年, pp. 起-止.",
+    "book": "作者. 书名. 出版者, 年."
+   },
+   "page_dash": "en dash (–)",
+   "doi_form": "https://doi.org/{doi}"
+  },
+  "vancouver": {
+   "name": "Vancouver（顺序编码制，生物医学）",
+   "max_authors": 6,
+   "truncation": "超过 6 位列前 6 位 + et al",
+   "author_form": "姓 名首字母无点（Smith JA）",
+   "templates": {
+    "article-journal": "n. 作者. 题名. 刊名. 年;卷(期):起-止. doi:xxx",
+    "book": "n. 作者. 书名. 出版者; 年."
+   },
+   "page_dash": "hyphen (-)",
+   "doi_form": "doi:{doi}"
+  }
+ },
+ "known_gaps": [
+  "APA 7 的『21 位及以上作者』规则未实现，当前统一为前 20 位 + et al。",
+  "GB/T 7714—2015 的电子资源『引用日期』未强制生成（离线无法确定访问日期，不编造）。",
+  "MLA 9 的容器（container）二级结构仅在 journal/article 上完整实现。",
+  "五种样式均未实现完整的 locale 差异（如德/法语月份、and/und 连接词）。"
+ ]
+}

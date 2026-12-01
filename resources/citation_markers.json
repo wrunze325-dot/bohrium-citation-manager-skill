@@ -1,0 +1,49 @@
+{
+ "schema": "citation/resources/citation_markers/v1",
+ "note": "本文件与 scripts/scan_manuscript.py 的正则一一对应。新增方言必须同时加正则与 rewrite 模板，否则重写时会退回方括号。",
+ "dialects": [
+  {"id": "numeric-bracket", "priority": 5,
+   "regex": "[\\[［]\\s*\\d{1,3}(?:\\s*[,，、\\-–—~]\\s*\\d{1,3})*\\s*(?:[,，]\\s*et al\\.?)?\\s*[\\]］]",
+   "examples": ["[1]", "[1,2]", "[1-3]", "[1–3]", "[1, 3-5]", "［1］"],
+   "rewrite": "保持原括号形态（全角进全角出）；组内升序；连续 >=3 压缩为 a-c",
+   "note": "最常见。GB/T 7714 顺序编码制使用这种。"},
+  {"id": "numeric-superscript", "priority": 3,
+   "regex_internal": "\\^\\[([^\\]]{1,40})\\]\\^",
+   "regex_html": "<sup>\\s*([^<]{1,40}?)\\s*</sup>",
+   "regex_circled": "[\\u2460-\\u2473\\u3251-\\u325f]+",
+   "examples": ["^[1]^", "<sup>1</sup>", "①②"],
+   "rewrite": "^[..]^ 保持；<sup> 保持；圈号仅在单编号且 1..20 时保持，否则退回 ^[..]^ 并记 marker_note",
+   "note": "docx 里的上标 run 在读入时被包成 ^[..]^，因此与文本方言统一处理。"},
+  {"id": "latex-cite", "priority": 1,
+   "regex": "\\\\(?:cite|citep|citet|citealp|citealt|citeauthor|citeyear|parencite|textcite|autocite|supercite)\\s*(?:\\[[^\\]]{0,80}\\]\\s*){0,2}\\{([^{}]{1,400})\\}",
+   "examples": ["\\cite{a,b}", "\\citep[3]{a}", "\\citet{key}"],
+   "rewrite": "键优先（若库里有 keys）；保留可选参数 [..]；无键时写入新编号",
+   "note": "LaTeX 的编号由 .bst 决定，本 Skill 只保证键与绑定正确，不擅自把键改成数字。"},
+  {"id": "pandoc-cite", "priority": 2,
+   "regex": "\\[((?:@[\\w:.\\-]+|[^\\]]*?@[\\w:.\\-]+)[^\\]]*)\\]",
+   "examples": ["[@doe2020]", "[@a; @b]"],
+   "rewrite": "[@k1; @k2]"},
+  {"id": "author-year", "priority": 6,
+   "regex_en": "\\(([A-Z][A-Za-z\\u00c0-\\u024f'\\-]+(?:\\s+(?:et\\s+al\\.?|&\\s*[A-Z][A-Za-z'\\-]+))?),?\\s*((?:1[89]|20)\\d{2})([a-z]?)\\)",
+   "regex_en2": "\\(([A-Z][A-Za-z'\\-]+)\\s+(?:and|&)\\s+([A-Z][A-Za-z'\\-]+),?\\s*((?:1[89]|20)\\d{2})([a-z]?)\\)",
+   "regex_zh": "[（(]([\\u4e00-\\u9fff·]{2,8})(?:\\s*等)?[，,]\\s*((?:1[89]|20)\\d{2})([a-z]?)[）)]",
+   "examples": ["(Smith, 2020)", "(Smith & Jones, 2020)", "(Smith et al., 2020)", "（张三，2020）"],
+   "rewrite": "默认不改（保持著者-年）；仅当显式 --target-dialect numeric-* 时转成 [n] 并在 change log 标注"}
+ ],
+ "protected_regions": {
+  "note": "以下区域的方括号数字**不当作引用**（D08 缺陷用例覆盖）",
+  "patterns": [
+   "fenced code block: ^``` ... ^```  (也支持 ~~~)",
+   "inline code: `...`",
+   "URL: https?://...",
+   "HTML comment: <!-- ... -->",
+   "math block: $$...$$",
+   "inline math: $...$"
+  ]
+ },
+ "reference_region": {
+  "headings": ["参考文献", "引用文献", "References", "Bibliography", "Works Cited", "\\section{References}"],
+  "rule": "取最后一个匹配的标题作为文献表起点；到文末或到（附录|致谢|Author Contributions|Supplementary）标题为止",
+  "why": "正文里可能提到『参考文献』字样；文献表里的 [1] 不是正文引用，改写时绝不能动"
+ }
+}

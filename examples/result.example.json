@@ -1,0 +1,530 @@
+{
+ "_note": "示例输出（**example**）。输入是 examples/ 下的合成稿件与合成文献库，不是任何正式案例结果，也不代表平台评分。",
+ "schema": "citation/result/v1",
+ "case_id": "example-0001",
+ "status": "success",
+ "status_reason": "引用点 5/5 已绑定；文献条目 6 已渲染；机械核验 25/25 通过（blocking 失败 0）；未被引用条目 1 条按 keep_at_end 处理",
+ "task": {
+  "target_style": "gbt7714-2015",
+  "target_style_decided_by": "cli",
+  "numbering_mode": "first_appearance"
+ },
+ "summary": {
+  "citations_before": 5,
+  "citations_after": 5,
+  "reference_entries_before": 13,
+  "reference_entries_after": 6,
+  "duplicates_merged": 4,
+  "duplicate_records_removed": 7,
+  "markers_rewritten": 3,
+  "entries_rendered": 6,
+  "uncited_entries": [
+   "rec0005"
+  ],
+  "records_summary": {
+   "records": 6,
+   "with_doi": 3,
+   "with_arxiv": 1,
+   "with_url": 0,
+   "metadata_complete": 6,
+   "metadata_complete_ratio": 1.0,
+   "languages": {
+    "zh": 4,
+    "en": 2
+   },
+   "types": {
+    "article-journal": 3,
+    "book": 1,
+    "paper-conference": 1,
+    "thesis": 1
+   }
+  },
+  "verification_levels": {
+   "unverified_offline": 4,
+   "metadata_consistent": 2
+  }
+ },
+ "citations": [
+  {
+   "occ_id": "OC0001",
+   "raw_marker": "[1]",
+   "dialect": "numeric-bracket",
+   "new_numbers": [
+    1
+   ],
+   "record_ids": [
+    "rec0001"
+   ],
+   "section": "1 引言",
+   "line": 10,
+   "char_span": [
+    131,
+    134
+   ],
+   "status": "bound"
+  },
+  {
+   "occ_id": "OC0002",
+   "raw_marker": "[2,3]",
+   "dialect": "numeric-bracket",
+   "new_numbers": [
+    2,
+    3
+   ],
+   "record_ids": [
+    "rec0002",
+    "rec0006"
+   ],
+   "section": "1 引言",
+   "line": 10,
+   "char_span": [
+    150,
+    155
+   ],
+   "status": "bound_multi"
+  },
+  {
+   "occ_id": "OC0003",
+   "raw_marker": "[4]",
+   "dialect": "numeric-bracket",
+   "new_numbers": [
+    2
+   ],
+   "record_ids": [
+    "rec0002"
+   ],
+   "section": "2 相关工作",
+   "line": 16,
+   "char_span": [
+    209,
+    212
+   ],
+   "status": "bound"
+  },
+  {
+   "occ_id": "OC0004",
+   "raw_marker": "[5]",
+   "dialect": "numeric-bracket",
+   "new_numbers": [
+    4
+   ],
+   "record_ids": [
+    "rec0003"
+   ],
+   "section": "2 相关工作",
+   "line": 16,
+   "char_span": [
+    223,
+    226
+   ],
+   "status": "bound"
+  },
+  {
+   "occ_id": "OC0005",
+   "raw_marker": "^[6]^",
+   "dialect": "numeric-superscript",
+   "new_numbers": [
+    5
+   ],
+   "record_ids": [
+    "rec0004"
+   ],
+   "section": "3 结论",
+   "line": 20,
+   "char_span": [
+    248,
+    253
+   ],
+   "status": "bound"
+  }
+ ],
+ "references": [
+  {
+   "number": 1,
+   "record_id": "rec0001",
+   "old_numbers": [
+    1
+   ],
+   "title": "示例引用意图识别研究",
+   "year": 2021,
+   "doi": "",
+   "merge_status": "merged",
+   "metadata_complete": true,
+   "verification_level": "unverified_offline",
+   "uncited": false
+  },
+  {
+   "number": 2,
+   "record_id": "rec0002",
+   "old_numbers": [
+    2,
+    4
+   ],
+   "title": "示例图神经网络引用推荐方法",
+   "year": 2019,
+   "doi": "10.0000/example.2019.gnn",
+   "merge_status": "merged",
+   "metadata_complete": true,
+   "verification_level": "metadata_consistent",
+   "uncited": false
+  },
+  {
+   "number": 3,
+   "record_id": "rec0006",
+   "old_numbers": [
+    3
+   ],
+   "title": "示例中文文献著录格式问题",
+   "year": 2018,
+   "doi": "",
+   "merge_status": "single",
+   "metadata_complete": true,
+   "verification_level": "unverified_offline",
+   "uncited": false
+  },
+  {
+   "number": 4,
+   "record_id": "rec0003",
+   "old_numbers": [
+    5
+   ],
+   "title": "An Example Method for Citation Recommendation",
+   "year": 2019,
+   "doi": "10.0000/example.2019.001",
+   "merge_status": "merged",
+   "metadata_complete": true,
+   "verification_level": "metadata_consistent",
+   "uncited": false
+  },
+  {
+   "number": 5,
+   "record_id": "rec0004",
+   "old_numbers": [
+    6
+   ],
+   "title": "示例学术写作与文献管理",
+   "year": 2015,
+   "doi": "",
+   "merge_status": "merged",
+   "metadata_complete": true,
+   "verification_level": "unverified_offline",
+   "uncited": false
+  },
+  {
+   "number": 6,
+   "record_id": "rec0005",
+   "old_numbers": [],
+   "title": "A Completely Different Example Paper on Graph Mining",
+   "year": 2021,
+   "doi": "10.0000/example.2021.other",
+   "merge_status": "single",
+   "metadata_complete": true,
+   "verification_level": "unverified_offline",
+   "uncited": true
+  }
+ ],
+ "duplicates": {
+  "input_entries": 13,
+  "output_entries": 6,
+  "merged_groups": 4,
+  "removed": 7,
+  "by_rule": {
+   "D4": 12,
+   "D1": 1
+  },
+  "relations": {
+   "exact_duplicate": 7
+  },
+  "merge_log": [
+   {
+    "kept_id": "rec0001",
+    "dropped_id": "rec0001",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例引用意图识别研究",
+     "示例引用意图识别研究"
+    ]
+   },
+   {
+    "kept_id": "rec0002",
+    "dropped_id": "rec0002",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例图神经网络引用推荐方法",
+     "示例图神经网络引用推荐方法"
+    ]
+   },
+   {
+    "kept_id": "rec0002",
+    "dropped_id": "rec0002",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例图神经网络引用推荐方法",
+     "示例图神经网络引用推荐方法"
+    ]
+   },
+   {
+    "kept_id": "rec0002",
+    "dropped_id": "rec0002",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例图神经网络引用推荐方法",
+     "示例图神经网络引用推荐方法"
+    ]
+   },
+   {
+    "kept_id": "rec0002",
+    "dropped_id": "rec0002",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例图神经网络引用推荐方法",
+     "示例图神经网络引用推荐方法"
+    ]
+   },
+   {
+    "kept_id": "rec0003",
+    "dropped_id": "rec0003",
+    "rule": "D1",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "An Example Method for Citation Recommendation",
+     "An Example Method for Citation Recommendation"
+    ]
+   },
+   {
+    "kept_id": "rec0004",
+    "dropped_id": "rec0004",
+    "rule": "D4",
+    "strength": "strong",
+    "relation": "exact_duplicate",
+    "titles": [
+     "示例学术写作与文献管理",
+     "示例学术写作与文献管理"
+    ]
+   }
+  ],
+  "_rules_reference_omitted": "完整判据表见 resources/dedupe_rules.json"
+ },
+ "conversions": {
+  "source_formats": [
+   "bibtex",
+   "formatted-gbt"
+  ],
+  "target_style": "gbt7714-2015",
+  "exports": {
+   "bibtex": "library.bib",
+   "csljson": "library.json",
+   "ris": "library.ris",
+   "endnote": "library.enw",
+   "cnki": "library_cnki.txt"
+  },
+  "field_preservation": {
+   "records_checked": 6,
+   "fields_kept": 31,
+   "lost": [],
+   "ok": true
+  }
+ },
+ "verification": {
+  "levels_legend": {
+   "verified_external": "确实访问过外部来源（离线运行时不产生）",
+   "verified_against_supplied_source": "与题目提供材料逐字段一致",
+   "metadata_consistent": "同一记录多来源字段一致",
+   "format_valid": "仅形式合法",
+   "unverified_offline": "无标识符，离线无法确认",
+   "metadata_mismatch": "发现具体冲突"
+  },
+  "network_used": false
+ },
+ "consistency": {
+  "records_cited": 5,
+  "entries_listed": 6,
+  "cited_but_not_listed": [],
+  "listed_but_not_cited": [],
+  "numbering_consecutive": true
+ },
+ "coverage": {
+  "counts": {
+   "citation_occurrences": 5,
+   "occurrences_bound": 5,
+   "occurrences_ambiguous": 0,
+   "occurrences_error": 0,
+   "reference_entries": 6,
+   "entries_rendered": 6,
+   "entries_uncited": 1,
+   "claim_candidates": 1,
+   "claims_flagged": 1
+  },
+  "closure": "partial",
+  "_note_omitted": "完整台账（每个引用点/条目/论断的状态）在 result.json 的 coverage 字段"
+ },
+ "changes": [
+  {
+   "op": "replace",
+   "before": "^[6]^",
+   "after": "^[5]^",
+   "offset": 248,
+   "reason": "renumber OC0005: ^[6]^ -> ^[5]^"
+  },
+  {
+   "op": "replace",
+   "before": "[5]",
+   "after": "[4]",
+   "offset": 223,
+   "reason": "renumber OC0004: [5] -> [4]"
+  },
+  {
+   "op": "replace",
+   "before": "[4]",
+   "after": "[2]",
+   "offset": 209,
+   "reason": "renumber OC0003: [4] -> [2]"
+  },
+  {
+   "op": "replace",
+   "before": "## 参考文献\n\n[1] 示例作者甲. 示例引用意图识别研究[D]. 示例市: 示例大学, 2021.\n[2] 示例作者乙, 示例作者丙. 示例图神经网络引用推荐方法[J]. 示例学报, 2019, 30(8): 1-10.\n[3] 示例作者丁. 示例中文文献著录格式问题[J]. 示例期刊研究, 2018, 29(2): 100-108.\n[4] 示例作者乙, 示例作者丙. 示例图神经网络引用推荐方法[J]. 示例学报, 2019, 30(8): 1-10.\n[5] EXAMPLE A, SAMPLE B. An Example Method for Citation Recommendation[C]//Proceedings of the Example Conference. Example City: Example Press, 2019: 1234-1243. DOI: 10.0000/example.2019.001.\n[6] 示例作者戊. 示例学术写作与文献管理[M]. 2版. 示例市: 示例出版社, 2015.\n\n---\n\n**这份稿件里刻意埋了 3 个问题**，用于说明 Skill 会怎么处理：\n\n1. `[2]` 与 `[4]` 是同一篇文献的两条重复记录 → 去重合并，编号从 6 条降到 5 条。\n2. `[6]` 是上标方言（`^[6]^`）而其余是方括号 → 保持各自方言，不强行统一。\n3. 第 2 段\"据统计……\"是需要来源的论断但无引用 → 进 `manual_review` 的论断缺口清单。\n",
+   "after": "## 参考文献\n\n[1] 示例作者甲. 示例引用意图识别研究[D]. 示例市: 示例大学, 2021.\n[2] 示例作者乙, 示例作者丙. 示例图神经网络引用推荐方法[J]. 示例学报, 2019, 30(8): 1-10. DOI: 10.0000/example.2019.gnn.\n[3] 示例作者丁. 示例中文文献著录格式问题[J]. 示例期刊研究, 2018, 29(2): 100-108.\n[4] EXAMPLE A, SAMPLE B. An Example Method for Citation Recommendation[C]//Proceedings of the Example Conference. Example City: Example Press, 2019, 1234-1243. DOI: 10.0000/example.2019.001.\n[5] 示例作者戊. 示例学术写作与文献管理[M]. 2版. 示例市: 示例出版社, 2015.\n[6] EXAMPLE A, SAMPLE B. A Completely Different Example Paper on Graph Mining[J]. Example Journal of Documentation, 2021, 77(1): 1-20. DOI: 10.0000/example.2021.other.\n",
+   "offset": 256,
+   "reason": "rebuild reference list"
+  }
+ ],
+ "manual_review": [
+  {
+   "kind": "claim_without_source",
+   "cand_id": "CC0001",
+   "line": 11,
+   "sentence": "据统计，示例年份内发表的示例论文超过 200 万篇。",
+   "why": "检测到需要来源支撑（comparison-claim,attribution-claim,numeric-claim）但句内/句末无引用标记",
+   "suggest": "由人工或下游 Agent 从文献库中挑选匹配条目后在该句断言处插入引用"
+  },
+  {
+   "kind": "uncited_entry",
+   "record_id": "rec0005",
+   "title": "A Completely Different Example Paper on Graph Mining",
+   "why": "该条目未被正文引用",
+   "suggest": "确认是删除，还是正文漏引"
+  }
+ ],
+ "uncertainties": [],
+ "contract_mapping": {
+  "revised_manuscript": {
+   "satisfied": true,
+   "source": "deliverables.revised_manuscript.content",
+   "how": "alias"
+  },
+  "reference_list": {
+   "satisfied": true,
+   "source": "references",
+   "how": "alias"
+  },
+  "citations": {
+   "satisfied": true,
+   "source": "citations",
+   "how": "exact-path"
+  },
+  "duplicates": {
+   "satisfied": true,
+   "source": "duplicates",
+   "how": "exact-path"
+  },
+  "format_conversion": {
+   "satisfied": true,
+   "source": "conversions",
+   "how": "alias"
+  },
+  "source_verification": {
+   "satisfied": true,
+   "source": "verification",
+   "how": "alias"
+  },
+  "consistency_check": {
+   "satisfied": true,
+   "source": "consistency",
+   "how": "alias"
+  },
+  "change_records": {
+   "satisfied": true,
+   "source": "changes",
+   "how": "alias"
+  },
+  "uncertainties": {
+   "satisfied": true,
+   "source": "uncertainties",
+   "how": "exact-path"
+  },
+  "status": {
+   "satisfied": true,
+   "source": "status",
+   "how": "exact-path"
+  }
+ },
+ "contract_unmet": [],
+ "artifacts": [
+  {
+   "path": "revised_manuscript.md",
+   "bytes": 1430,
+   "sha256": "ee6d97e2b4e2214acaa999ab87179c6ec8249f0b911bbaa7d31fe8b360316eca"
+  },
+  {
+   "path": "reference_list.txt",
+   "bytes": 795,
+   "sha256": "f1db4e84ba6c65507229e6f5b1047df2f484e35f2bb5031266589bb11ea7ba04"
+  },
+  {
+   "path": "library.bib",
+   "bytes": 1561,
+   "sha256": "cca36f5b905e1d02dbb6db2821cb57b964586b5da0a62eb9b2b95f6f6d2530e7"
+  },
+  {
+   "path": "library.json",
+   "bytes": 2337,
+   "sha256": "b01698325cdeb37803c073f4004b922727191bb243a0762fc49db92f8b8a758f"
+  },
+  {
+   "path": "library.ris",
+   "bytes": 1118,
+   "sha256": "dd33fb10f9f1bf31684bade874f30769ab0acfe6a56885abff84815d4ea77298"
+  },
+  {
+   "path": "library.enw",
+   "bytes": 944,
+   "sha256": "7932a92664ba15bb8906a58eace1d697991ab1c6e0bd753a836263d2ce88e46d"
+  },
+  {
+   "path": "library_cnki.txt",
+   "bytes": 907,
+   "sha256": "aa971fac253a4a1d6494c9a6204ddace34dd24a80e85d50edc1754e2b0ad094c"
+  },
+  {
+   "path": "mapping_table.csv",
+   "bytes": 501,
+   "sha256": "9dfe9278dbbb00035ee355b75b209afe3cd48923a395549dd33509aab8c82d30"
+  },
+  {
+   "path": "change_log.csv",
+   "bytes": 2195,
+   "sha256": "2fefdb4df523d004f5298c6007f418f711428559c5458f758c24069444223c11"
+  },
+  {
+   "path": "report.md",
+   "bytes": 5004,
+   "sha256": "af4c7fae35d1b5e8731b79589306fba8a4c4cd4c502303fadec20f16da38a1d5"
+  },
+  {
+   "path": "result.json",
+   "bytes": 55507,
+   "sha256": "539b7336ac8ecaeb79f7620360f52dfa05c9413bd61d65e3b31d95f1d57ca10b"
+  }
+ ]
+}

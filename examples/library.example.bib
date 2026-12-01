@@ -1,0 +1,74 @@
+% 示例文献库（**合成**，非正式案例）
+% 作者、刊物、DOI 全部虚构，仅用于说明 BibTeX 输入格式与去重场景。
+
+@phdthesis{example_thesis_2021,
+  author = {示例作者甲},
+  title  = {示例引用意图识别研究},
+  school = {示例大学},
+  address = {示例市},
+  year   = {2021}
+}
+
+@article{example_gnn_2019,
+  author   = {示例作者乙 and 示例作者丙},
+  title    = {示例图神经网络引用推荐方法},
+  journal  = {示例学报},
+  year     = {2019},
+  volume   = {30},
+  number   = {8},
+  pages    = {1--10},
+  language = {zh}
+}
+
+% 与上面同一条文献的重复导出（不同库、标题略有出入、多了 DOI）
+@article{example_gnn_2019_dup,
+  author  = {示例作者乙 and 示例作者丙},
+  title   = {示例图神经网络引用推荐方法},
+  journal = {示例学报},
+  year    = {2019},
+  volume  = {30},
+  number  = {8},
+  pages   = {1--10},
+  doi     = {10.0000/example.2019.gnn}
+}
+
+% 同一篇的预印本版本（无卷期页，带 arXiv 号）
+@misc{example_gnn_2019_preprint,
+  author        = {示例作者乙 and 示例作者丙},
+  title         = {示例图神经网络引用推荐方法},
+  year          = {2019},
+  eprint        = {1901.00001},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{example_cikm_2019,
+  author    = {Example, Alice and Sample, Bob},
+  title     = {An Example Method for Citation Recommendation},
+  booktitle = {Proceedings of the Example Conference},
+  year      = {2019},
+  pages     = {1234--1243},
+  address   = {Example City},
+  publisher = {Example Press},
+  doi       = {10.0000/example.2019.001}
+}
+
+@book{example_book_2015,
+  author    = {示例作者戊},
+  title     = {示例学术写作与文献管理},
+  edition   = {2},
+  publisher = {示例出版社},
+  address   = {示例市},
+  year      = {2015}
+}
+
+% 同作者同年但**不同**论文（用于演示护栏 G1：不同 DOI 不得误合并）
+@article{example_other_2021,
+  author  = {Example, Alice and Sample, Bob},
+  title   = {A Completely Different Example Paper on Graph Mining},
+  journal = {Example Journal of Documentation},
+  year    = {2021},
+  volume  = {77},
+  number  = {1},
+  pages   = {1--20},
+  doi     = {10.0000/example.2021.other}
+}

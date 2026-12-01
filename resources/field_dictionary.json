@@ -1,0 +1,57 @@
+{
+ "schema": "citation/resources/field_dictionary/v1",
+ "note": "result.json 字段语义。name 一义一名，不允许多个字段表示同一事实。",
+ "top_level": {
+  "schema": {"type": "string", "literal": "citation/result/v1"},
+  "case_id": {"type": "string", "rule": "原样取自 case.json 的 case_id/id/caseId/task_id；查不到写 null 并进 uncertainties"},
+  "status": {"type": "string", "enum": ["success", "partial", "failed"],
+             "rule": "存在未解析/歧义引用点、未满足契约字段、major 失败时为 partial；blocking 失败为 failed"},
+  "status_reason": {"type": "string", "rule": "一句话说明为什么是这个状态，带关键计数"},
+  "task": {"type": "object", "fields": ["target_style", "target_style_decided_by", "numbering_mode", "numbering_mode_decided_by", "uncited_policy", "actions_requested", "output_contract_present"]},
+  "source": {"type": "object", "fields": ["input_dir", "manuscript", "libraries", "case_json_sha256", "unknown_files"],
+             "rule": "manuscript/libraries 里每个文件都带 path 与 sha256；unknown_files 列出未使用的文件及原因"},
+  "summary": {"type": "object", "rule": "只放计数，不放判断；判断进 verification/consistency"},
+  "deliverables": {"type": "object", "rule": "每个产物带 path + sha256；revised_manuscript 同时给 content"},
+  "citations": {"type": "array", "rule": "每个引用点一条，见 citation_item"},
+  "references": {"type": "array", "rule": "每个文献表条目一条，见 reference_item"},
+  "duplicates": {"type": "object", "fields": ["input_entries", "output_entries", "merged_groups", "removed", "by_rule", "relations", "clusters", "pairs", "merge_log", "rules_reference"]},
+  "conversions": {"type": "object", "fields": ["source_formats", "target_style", "target_dialect", "exports", "field_preservation"]},
+  "verification": {"type": "object", "fields": ["by_record", "levels_legend", "network_used", "mechanical_checks"]},
+  "consistency": {"type": "object", "fields": ["records_cited", "entries_listed", "cited_but_not_listed", "listed_but_not_cited", "numbering_consecutive", "claim_candidates"]},
+  "coverage": {"type": "object", "rule": "覆盖面台账：documents / citation_occurrences / reference_entries / claims / counts / open_items / closure"},
+  "changes": {"type": "array", "rule": "每处改动 op/offset/before/after/reason"},
+  "uncertainties": {"type": "array", "rule": "kind + detail + 可选 impact；不允许用常识补齐"},
+  "manual_review": {"type": "array", "rule": "必须人工确认的项：kind/why/suggest"},
+  "artifacts": {"type": "array", "rule": "path + bytes + sha256"},
+  "limitations": {"type": "array", "rule": "方法边界，固定几条 + 本次特有"},
+  "contract_mapping": {"type": "object", "rule": "契约字段 -> {satisfied, source, how, reason}"},
+  "contract_unmet": {"type": "array", "rule": "未满足的契约字段名；非空时 status 不得为 success"}
+ },
+ "citation_item": {
+  "occ_id": {"type": "string", "pattern": "^OC\\d{4}$"},
+  "raw_marker": {"type": "string", "rule": "原文标记原样，不规范化"},
+  "dialect": {"type": "string", "enum": ["numeric-bracket", "numeric-superscript", "latex-cite", "pandoc-cite", "author-year", "numeric-plain"]},
+  "new_numbers": {"type": "array", "rule": "重排后的编号；未绑定为空数组"},
+  "record_ids": {"type": "array", "rule": "绑定到的规范记录 id"},
+  "section": {"type": "string", "rule": "所在章节标题（就近向前取）"},
+  "line": {"type": "integer", "rule": "1-based 行号"},
+  "char_span": {"type": "array", "literal": "[start, end]", "rule": "原文中的字符偏移，用于回查"},
+  "status": {"type": "string", "enum": ["bound", "bound_multi", "ambiguous", "partial_orphan", "unresolved"]}
+ },
+ "reference_item": {
+  "number": {"type": "integer", "rule": "新编号；著者-出版年制为 null"},
+  "record_id": {"type": "string"},
+  "old_numbers": {"type": "array", "rule": "映射到本条目的所有旧编号（去重后可能一对多）"},
+  "merged_from": {"type": "array", "rule": "被合并掉的原始记录 id（pre-dedupe）"},
+  "verification_level": {"type": "string", "enum": ["verified_external", "verified_against_supplied_source", "metadata_consistent", "format_valid", "unverified_offline", "metadata_mismatch"]},
+  "metadata_complete": {"type": "boolean", "rule": "title/authors/year 是否齐全"},
+  "uncited": {"type": "boolean", "rule": "该条目是否未被正文引用"}
+ },
+ "honesty_rules": [
+  "format_valid 不等于来源已核验。DOI 正则通过只说明形式合法。",
+  "离线运行不得产生 verified_external（C18 blocking）。",
+  "未解析/歧义引用点存在时，status 不得为 success。",
+  "契约字段供不上时写占位 + satisfied=false + reason，不得静默留空。",
+  "去重关系分 exact_duplicate / same_work_version / translation_duplicate / reexport_variant / candidate_needs_review；只有 exact_duplicate 可以视为可直接删除。"
+ ]
+}

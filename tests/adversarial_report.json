@@ -1,0 +1,25 @@
+{
+ "schema": "citation/adversarial-summary/v1",
+ "overall_status": "PASS",
+ "initial_red_team": {"total": 9, "pass": 5, "fail": 4, "invalid": 0},
+ "final_blue_team_replay": {"total": 9, "pass": 9, "fail": 0, "invalid": 0},
+ "mechanism_test_disclaimer": "所有文献和语义判断均为合成机制夹具，只验证控制流与文件正确性，不构成真实科学证据。",
+ "fixed_defects": [
+  {"id": "A01", "defect": "非法 record_id 误撤基线自动插入", "fix": "非法 support 保留基线决定，并由合并器拒绝"},
+  {"id": "A03", "defect": "LaTeX cite 键与交付 BibTeX 键不一致", "fix": "BibTeX 导出优先复用原键，冲突时确定性消歧"},
+  {"id": "A04", "defect": "author-year 的 Agent 插入只记账不落稿", "fix": "新增 occurrence 在 raw 为空时生成作者—年份标记"},
+  {"id": "A07", "defect": "answer.md 嵌入可变耗时破坏逐字节复现", "fix": "耗时仅保留在 result.json.runtime_metrics"}
+ ],
+ "tests": [
+  {"id": "A01_invalid_record_id_support_is_inert", "status": "PASS"},
+  {"id": "A02_partial_never_auto_inserts", "status": "PASS"},
+  {"id": "A03_latex_bibliography_agent_support", "status": "PASS"},
+  {"id": "A04_apa_author_year_agent_support", "status": "PASS"},
+  {"id": "A05_code_fence_agent_support_protected", "status": "PASS"},
+  {"id": "A06_url_agent_support_protected", "status": "PASS"},
+  {"id": "A07_apply_judgments_twice_key_artifacts_identical", "status": "PASS"},
+  {"id": "A08_existing_multi_reference_pairwise_coverage", "status": "PASS"},
+  {"id": "A09_no_support_does_not_delete_existing_citation", "status": "PASS"}
+ ],
+ "reproduce": "python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial"
+}

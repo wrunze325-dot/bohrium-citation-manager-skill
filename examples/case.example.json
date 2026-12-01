@@ -1,0 +1,29 @@
+{
+ "_comment": "示例 case.json（合成，非正式案例）。output_contract 演示如何声明必需字段；真实案例由平台提供。",
+ "case_id": "example-0001",
+ "source": {
+  "project": "citation-manager 最小调用示例",
+  "version": "v1",
+  "note": "全部作者、刊物、DOI 均为虚构，仅用于演示接口"
+ },
+ "manuscript": "manuscript.example.md",
+ "library": "library.example.bib",
+ "coverage": {
+  "scope": "full_text",
+  "included_sections": ["body", "reference_list"],
+  "excluded_sections": [],
+  "reason": "示例稿件全文都在范围内"
+ },
+ "output_contract": {
+  "revised_manuscript": {"type": "string", "description": "可继续编辑的成品稿件全文"},
+  "reference_list": {"type": "array", "description": "重排后的文献表条目"},
+  "citations": {"type": "array", "description": "每个正文引用点的旧标记/新编号/绑定状态"},
+  "duplicates": {"type": "object", "description": "去重分组、判据与合并留痕"},
+  "format_conversion": {"type": "object", "description": "目标样式、导出与字段保留核验"},
+  "source_verification": {"type": "object", "description": "逐条核验级别与理由"},
+  "consistency_check": {"type": "object", "description": "正文—文献表双向守恒与论断缺口"},
+  "change_records": {"type": "array", "description": "每处改动 before/after/reason"},
+  "uncertainties": {"type": "array", "description": "无法判断/材料缺口"},
+  "status": {"type": "string"}
+ }
+}
