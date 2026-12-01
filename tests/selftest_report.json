@@ -1,16 +1,16 @@
 {
  "schema": "citation/selftest/v1",
- "total": 34,
- "passed": 34,
+ "total": 37,
+ "passed": 37,
  "failed": 0,
  "all_passed": true,
  "positive": {
-  "total": 18,
-  "passed": 18
+  "total": 20,
+  "passed": 20
  },
  "defect": {
-  "total": 16,
-  "passed": 16
+  "total": 17,
+  "passed": 17
  },
  "results": [
   {
@@ -248,6 +248,27 @@
    "id": "P18_agent_decisions_change_manuscript",
    "kind": "positive",
    "desc": "Agent support 实际补引；no_support 撤销自动插入；二次运行保持编号与保真",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P19_docx_gap_insertion_and_refs",
+   "kind": "positive",
+   "desc": "DOCX 强匹配补引：MD/DOCX 同步、跨 run 原偏移定位、文献表新增且其他 part 不变",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "P20_docx_inserted_dialect_runs",
+   "kind": "positive",
+   "desc": "DOCX 新增上标为真实 vertAlign；著者年及同段多偏移插入保持原坐标",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D17_docx_unmapped_insertion_honest",
+   "kind": "defect",
+   "desc": "DOCX 复杂 run 无法安全映射：插入进入 skipped + uncertainty，状态不得静默成功",
    "passed": true,
    "detail": ""
   }

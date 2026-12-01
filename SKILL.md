@@ -49,15 +49,20 @@ description: "把一份真实稿件与一份真实文献库整理成可交付的
    `source_ids`/`origin_file` 用于定位原文。只有题名可见时，不得据此确认实验结果、数值或因果结论；
    底稿过大时按 `claims` 分批读取和判断，不能因上下文长度而跳过对象。
 
-5. **用判断驱动二次改稿并合并审计**：
+5. **先合并语义审计**（保留 v5 的单次主流程，避免无条件二次改稿）：
+   ```bash
+   python3 /skills/weekly-skill/scripts/merge_judgments.py --work /app/work \
+       --out /app/output --judgments /app/work/claim_judgments.jsonl
+   ```
+   随后比较判断与 `machine_disposition`。**只有判断要求改变缺引论断的实际插入时才运行**
+   `apply_judgments.py`：例如对未插入候选判 `support`，或对词面自动插入判
+   `no_support/insufficient_evidence`。没有这类差异时不要重跑。
    ```bash
    python3 /skills/weekly-skill/scripts/apply_judgments.py --input /input \
        --work /app/work --out /app/output --judgments /app/work/claim_judgments.jsonl
    ```
-   该入口从原始输入重跑：对缺引论断的 `support` 会实际插入指定文献并覆盖词面门槛；
-   `no_support/insufficient_evidence` 会撤销相应自动插入，`partial` 保留人工复核。
-   随后统一重算编号、文献表、DOCX、预览和保真检查，再合并判断。已有引用的否定判断只进入
-   人工复核，不自动删引用。只需审计、不改稿时才使用 `merge_judgments.py`。
+   二次入口从原始输入重算插入、编号、文献表、DOCX、预览与保真，再合并同一判断。
+   已有引用的否定判断只进入人工复核，不自动删除；`partial` 始终保留人工复核。
 
 6. **复核后交付**：`result.json` 的 `case_id` 与输入一致；`contract_unmet` 为空；
    `verification.mechanical_checks.blocking_failures` 为空；六类动作都有执行记录。
@@ -79,8 +84,9 @@ description: "把一份真实稿件与一份真实文献库整理成可交付的
 3. 保真：掩掉引用标记后正文逐字一致（`verification → C13`）。
 4. `parse`（能不能读）与 `case_status`（合同答没答完）分离，后者由校验决定，不比证据乐观。
 5. 离线脚本绝不出现 `verified_external`；Agent 若另行使用平台检索工具，必须保存真实 URL、返回元数据与访问时间。
-6. `semantic_coverage` 完整呈现 judged/missing/rejected；`apply_judgments.py` 已把 support/否定判断落实到成品。
-7. DOCX 的 `deliverables.rendered_previews.status=rendered`；若失败，`preview_report.json` 含具体原因。
+6. `semantic_coverage` 完整呈现 judged/missing/rejected；缺引判断与机械插入不一致时才按需运行 `apply_judgments.py`。
+7. DOCX 中新增引用数、跳过数和文献表同步状态必须与 `deliverables.revised_manuscript_docx` 一致；
+   有未映射插入或文献表同步失败时不得保持 success。真实预览失败须有 `preview_report.json`。
 8. 改动 Agent 改稿逻辑后，运行独立红蓝对抗：
    `python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial`，要求 9/9 PASS。
 
@@ -102,12 +108,14 @@ description: "把一份真实稿件与一份真实文献库整理成可交付的
 |---|---|---|
 | `.md` / `.txt` / `.html` | 直接读 | `revised_manuscript.md` |
 | `.tex` | 读 `\cite{}` 等 | 改后的 `.tex`（`\bibliography` 场景不追加文献表）+ `library.bib` |
-| `.docx` | 纯标准库读 OOXML（保留上标/脚注，丢弃已删除修订） | **`revised_manuscript.docx`（原地回写，只改 `word/document.xml` 文本节点，其余 part 字节不变）** + `.md` 纯文本稿 + 真实 PDF/首页 PNG 预览 |
+| `.docx` | 纯标准库读 OOXML（保留上标/脚注，丢弃已删除修订） | **`revised_manuscript.docx`（只改 `word/document.xml`，其余 part 字节不变）** + `.md` 纯文本稿 + 真实 PDF/首页 PNG 预览 |
 | `.pdf` | pymupdf 抽文字层（无后端/无文字层 **如实降级，不编造**） | `.md` 纯文本稿 + 明确说明"PDF 无法原地回写" |
 
-`.docx` 回写的两条如实边界（都记在 `result.json → deliverables.revised_manuscript_docx`）：
-- 只替换**能定位到单个 run / 单段唯一上标 run** 的标记；跨 run 的标记记 `skipped`，不猜不硬拼；
-- 回写后重新解析校验：段落数不变、`document.xml` 合法、其余 part 逐字节未变；不合法就放弃 docx 输出并写明原因。
+`.docx` 回写边界（都记在 `result.json → deliverables.revised_manuscript_docx`）：
+- 已有标记只在可安全定位的 run 内替换；新增引用按原抽取偏移唯一定位到段落/run，
+  新增上标使用真实 `w:vertAlign`；文献表条目段同步增删与重排，尾部/附录不动；
+- 复杂 run、歧义偏移或不安全的文献表结构逐项列入 `skipped` 并降级，不猜不硬拼；
+- 回写后重新解析 `document.xml`，其余 ZIP part 逐字节校验不变；段落数只能因文献表显式增删而变化。
 
 ## Budget
 

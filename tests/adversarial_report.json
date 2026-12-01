@@ -1,5 +1,5 @@
 {
- "schema": "citation/adversarial-summary/v1",
+ "schema": "citation/adversarial-summary/v2",
  "overall_status": "PASS",
  "initial_red_team": {"total": 9, "pass": 5, "fail": 4, "invalid": 0},
  "final_blue_team_replay": {"total": 9, "pass": 9, "fail": 0, "invalid": 0},
@@ -21,5 +21,22 @@
   {"id": "A08_existing_multi_reference_pairwise_coverage", "status": "PASS"},
   {"id": "A09_no_support_does_not_delete_existing_citation", "status": "PASS"}
  ],
- "reproduce": "python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial"
+ "docx_targeted_probe": {
+  "initial_status": "FAIL",
+  "initial_defect": "自动新增引用写入 revised_manuscript.md，但 revised_manuscript.docx 漏失且仍报 success",
+  "final_status": "PASS",
+  "final_observations": {
+   "planned_insertions": 1,
+   "docx_inserted_citations": 1,
+   "marker_visible_in_md_and_docx": true,
+   "reference_list_synchronized": true,
+   "existing_numeric_and_superscript_control": "PASS",
+   "unmapped_complex_run_regression": "D17 PASS"
+  },
+  "covered_by_selftests": ["P19_docx_gap_insertion_and_refs", "P20_docx_inserted_dialect_runs", "D17_docx_unmapped_insertion_honest"]
+ },
+ "reproduce": [
+  "python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial",
+  "python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/citation_selftest"
+ ]
 }

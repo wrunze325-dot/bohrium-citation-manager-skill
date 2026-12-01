@@ -103,6 +103,44 @@ def need(cond, msg):
         raise AssertionError(msg)
 
 
+def _test_para(*runs):
+    """合成 DOCX 段落；run 为 (text, superscript) 或可信的原始 w:r XML。"""
+    from xml.sax.saxutils import escape
+    xs = []
+    for item in runs:
+        if isinstance(item, str):
+            xs.append(item)
+            continue
+        text, sup = item
+        rpr = ('<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>' if sup else '')
+        xs.append('<w:r>' + rpr + '<w:t xml:space="preserve">' +
+                  escape(text) + '</w:t></w:r>')
+    return '<w:p>' + ''.join(xs) + '</w:p>'
+
+
+def _write_test_docx(path, paragraphs):
+    import zipfile
+    W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+    doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           '<w:document xmlns:w="' + W + '"><w:body>' + ''.join(paragraphs) +
+           '</w:body></w:document>')
+    ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="xml" ContentType="application/xml"/>'
+          '<Override PartName="/word/document.xml" ContentType="application/'
+          'vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/relationships/officeDocument" '
+            'Target="word/document.xml"/></Relationships>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ct)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("word/document.xml", doc)
+        z.writestr("docProps/synthetic.bin", b"non-document-part-must-stay-byte-identical")
+
+
 # --------------------------------------------------------------------------- #
 # 语料
 # --------------------------------------------------------------------------- #
@@ -881,7 +919,19 @@ def p12():
         z2 = zipfile.ZipFile(dp)
         need(z2.testzip() is None, "回写后的 docx 损坏")
         xml = z2.read("word/document.xml").decode("utf-8")
-        need("[3]" not in xml, "旧编号 [3] 没被改写")
+        docx_text = cite_parse.read_manuscript(dp).text
+        docx_body = docx_text.split("参考文献", 1)[0]
+        need("推荐有效[2]" in docx_body and "推荐有效[3]" not in docx_body,
+             "正文旧编号 [3] 没被改写")
+        need("^[3]^" in docx_body, "原上标 2 未重排为真实上标 3")
+        # 文献表也必须按去重/首次出现顺序同步，不能保留旧的 [2]/[2] 冲突。
+        refs = docx_text.split("参考文献", 1)[1]
+        need("[1] 王五" in refs and "[2] 陈六" in refs and "[3] 张三" in refs,
+             f"DOCX 文献表未按最终编号同步: {refs}")
+        ref_info = ((res.get("deliverables") or {}).get("revised_manuscript_docx") or
+                    {}).get("reference_list") or {}
+        need(ref_info.get("synchronized") is True and ref_info.get("entries") == 3,
+             f"DOCX 文献表同步报告异常: {ref_info}")
         # 其余 part 逐字节不变
         z1 = zipfile.ZipFile(src)
         for n in z1.namelist():
@@ -1133,6 +1183,136 @@ def p18():
         final2 = io.open(os.path.join(out2, "revised_manuscript.md"), encoding="utf-8").read()
         body2 = re.split(r"(?:参考文献|References)", final2, maxsplit=1)[0]
         need("[1]" not in body2, "撤销后正文仍有引用标记")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+@case("P19_docx_gap_insertion_and_refs", "positive",
+      "DOCX 强匹配补引：MD/DOCX 同步、跨 run 原偏移定位、文献表新增且其他 part 不变")
+def p19():
+    import zipfile
+    root = tempfile.mkdtemp(prefix="cit_")
+    try:
+        bib = """@article{gnn_docx_gap,
+  author={张三 and 李四}, title={基于图神经网络的引用推荐方法},
+  journal={软件学报}, year={2019}, volume={30}, number={8}, pages={1--10},
+  keywords={引用推荐, 图神经网络, 推荐}
+}
+"""
+        d = make_case(root, "p19", {"lib.bib": bib})
+        src = os.path.join(d, "input", "manuscript.docx")
+        paragraphs = [
+            _test_para(("1 引言", False)),
+            # 插入点位于第二个 run 内、句末标点前，必须安全拆分而非放弃。
+            _test_para(("本文提出的基于图神经网络的引用推荐方法显著", False),
+                       ("优于基线，并在多个数据集上验证了有效性。", False)),
+            _test_para(("参考文献", False)),
+            '<w:p><w:pPr><w:pStyle w:val="Appendix"/></w:pPr>'
+            '<w:r><w:t>附录</w:t></w:r></w:p>',
+            _test_para(("补充材料保持原样。", False)),
+        ]
+        _write_test_docx(src, paragraphs)
+        ctx, res, out = run_case(d)
+        need(ctx.get("gap_insertions"), f"测试前提失败：未计划插入 {ctx.get('gap_skipped')}")
+        md = io.open(os.path.join(out, "revised_manuscript.md"), encoding="utf-8").read()
+        dp = os.path.join(out, "revised_manuscript.docx")
+        docx_text = cite_parse.read_manuscript(dp).text
+        need("有效性[1]。" in md, "MD 中缺少强匹配新增引用")
+        need("有效性[1]。" in docx_text, f"DOCX 中缺少强匹配新增引用: {docx_text}")
+        need("[1] 张三, 李四. 基于图神经网络的引用推荐方法" in docx_text,
+             "DOCX 未同步新增文献条目")
+        need("附录\n\n补充材料保持原样。" in docx_text, "文献表同步破坏了尾部/附录")
+        with zipfile.ZipFile(dp) as z:
+            delivered_xml = z.read("word/document.xml").decode("utf-8")
+        need("pStyle" in delivered_xml and 'val="Appendix"' in delivered_xml,
+             "附录段落属性 pPr 未保留")
+        info = (res.get("deliverables") or {}).get("revised_manuscript_docx") or {}
+        need(info.get("inserted_citations") == 1, f"DOCX 插入计数异常: {info}")
+        need(not [s for s in info.get("skipped") or [] if s.get("kind") == "insertion"],
+             f"可映射插入被跳过: {info.get('skipped')}")
+        need((info.get("reference_list") or {}).get("synchronized") is True,
+             "DOCX 文献表同步未报告成功")
+        with zipfile.ZipFile(src) as z1, zipfile.ZipFile(dp) as z2:
+            for name in z1.namelist():
+                if name != "word/document.xml":
+                    need(z1.read(name) == z2.read(name), f"非文档 part 被改: {name}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+@case("P20_docx_inserted_dialect_runs", "positive",
+      "DOCX 新增上标为真实 vertAlign；著者年及同段多偏移插入保持原坐标")
+def p20():
+    import docio
+    root = tempfile.mkdtemp(prefix="cit_")
+    try:
+        original = "方法有效。已有研究。"
+        src = os.path.join(root, "src.docx")
+        dst = os.path.join(root, "dst.docx")
+        _write_test_docx(src, [_test_para((original, False))])
+        occurrences = [
+            {"occ_id": "OI0001", "start": 4, "end": 4, "raw": "",
+             "inserted": True, "dialect": "numeric-superscript"},
+            {"occ_id": "OI0002", "start": len(original) - 1, "end": len(original) - 1,
+             "raw": "", "inserted": True, "dialect": "author-year",
+             "author_year": [{"family": "张三", "year": 2020, "suffix": ""}]},
+        ]
+        plan = {"rec_to_new": {"r1": 2, "r2": 1}}
+        bindings = {"OI0001": {"record_ids": ["r1"]},
+                    "OI0002": {"record_ids": ["r2"]}}
+        specs = docio.insertions_from_plan(plan, occurrences, bindings, {})
+        rep = docio.rewrite_docx(src, dst, {}, insertions=specs, original_text=original)
+        need(rep.get("error") is None and rep.get("inserted") == 2,
+             f"同段多偏移插入失败: {rep}")
+        need(not rep.get("skipped"), f"可映射插入被跳过: {rep.get('skipped')}")
+        text = cite_parse.read_manuscript(dst).text
+        need(text == "方法有效^[2]^。已有研究(张三, 2020)。", f"插入结果异常: {text}")
+        import zipfile
+        from xml.etree import ElementTree as ET
+        W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(dst) as z:
+            root_xml = ET.fromstring(z.read("word/document.xml"))
+        texts = [t.text or "" for t in root_xml.iter(W + "t")]
+        need(not any("^[" in t for t in texts), "DOCX 写入了字面 ^[n]^ 而非上标 run")
+        supers = [r for r in root_xml.iter(W + "r") if docio._run_is_super(r)]
+        need(any(docio._run_text(r) == "2" for r in supers), "新增数字 2 不是真实上标 run")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+@case("D17_docx_unmapped_insertion_honest", "defect",
+      "DOCX 复杂 run 无法安全映射：插入进入 skipped + uncertainty，状态不得静默成功")
+def d17():
+    from xml.sax.saxutils import escape
+    root = tempfile.mkdtemp(prefix="cit_")
+    try:
+        bib = """@article{gnn_docx_unmapped,
+  author={张三 and 李四}, title={基于图神经网络的引用推荐方法},
+  journal={软件学报}, year={2019}, keywords={引用推荐, 图神经网络, 推荐}
+}
+"""
+        d = make_case(root, "d17", {"lib.bib": bib})
+        src = os.path.join(d, "input", "manuscript.docx")
+        sentence = "本文提出的基于图神经网络的引用推荐方法显著优于基线，并在多个数据集上验证了有效性"
+        # 两个 w:t + tab 与单 t 抽取文本可相同，但原偏移无法安全拆成普通文本 run。
+        complex_run = ('<w:r><w:t xml:space="preserve">' + escape(sentence) +
+                       '</w:t><w:tab/><w:t>。</w:t></w:r>')
+        _write_test_docx(src, [_test_para(("1 引言", False)),
+                               _test_para(complex_run),
+                               _test_para(("参考文献", False))])
+        ctx, res, out = run_case(d)
+        need(ctx.get("gap_insertions"), "测试前提失败：MD 层本应计划插入")
+        info = (res.get("deliverables") or {}).get("revised_manuscript_docx") or {}
+        skipped = [s for s in info.get("skipped") or [] if s.get("kind") == "insertion"]
+        need(len(skipped) == len(ctx.get("inserted_occurrences") or []),
+             f"未逐项报告 DOCX 插入跳过: {info}")
+        need(skipped and skipped[0].get("reason") == "unsupported_split_run_content",
+             f"跳过原因不正确: {skipped}")
+        need(any(u.get("kind") == "docx_insertion_unmapped"
+                 for u in res.get("uncertainties") or []), "缺少 DOCX 插入 uncertainty")
+        need(res.get("status") != "success", "DOCX 新增引用缺失却仍静默 success")
+        docx_text = cite_parse.read_manuscript(os.path.join(out, "revised_manuscript.docx")).text
+        need("有效性[1]" not in docx_text, "复杂 run 被猜测性改写")
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

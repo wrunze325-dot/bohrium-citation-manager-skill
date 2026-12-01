@@ -1017,30 +1017,70 @@ def _finish(ctx, out_dir, contract, extra, work_dir):
         "format": ms_ext.lstrip("."),
     }
 
-    # 输入是 .docx 时，额外把改写**写回原格式**，交付"可继续编辑的稿件"
-    # （只替换能定位到单个 run / 单段唯一上标 run 的标记；其余如实记为 skipped）
+    # 输入是 .docx 时额外交付原格式：已有标记安全替换，新增 occurrence 按原偏移插入，
+    # 可安全映射时逐段同步文献表；所有失败都进入 skipped/uncertainty。
     if ms_ext == ".docx":
         src_path = (ctx.get("source", {}).get("manuscript") or {}).get("abspath") or ""
         if src_path and os.path.isfile(src_path):
             try:
                 import docio
-                import renumber as _rn
                 mmap, dmap = docio.marker_maps_from_plan(
                     plan, ctx.get("occurrences") or [], ctx.get("bindings") or {},
                     rec_by_id)
+                inserted = docio.insertions_from_plan(
+                    plan, ctx.get("occurrences") or [], ctx.get("bindings") or {},
+                    rec_by_id, target_dialect=ctx.get("target_dialect"))
+                original_extracted = getattr(ctx.get("manuscript"), "original", "") or ""
+                apply_info = (ctx.get("apply_report") or {}).get("reference_list") or {}
+                reference_sync = None
+                if apply_info.get("rebuilt"):
+                    reference_sync = {
+                        "final_text": final_text,
+                        "region": ctx.get("region") or {},
+                        "expected_entries": len(plan.get("entries") or []),
+                    }
                 docx_out = os.path.join(out_dir, "revised_manuscript.docx")
-                rep = docio.rewrite_docx(src_path, docx_out, mmap, dmap)
+                rep = docio.rewrite_docx(
+                    src_path, docx_out, mmap, dmap, insertions=inserted,
+                    original_text=original_extracted, reference_sync=reference_sync)
+                docx_skipped = rep.get("skipped") or []
                 deliverables["revised_manuscript_docx"] = {
                     "path": "revised_manuscript.docx",
                     "rewritten_markers": rep.get("rewritten"),
                     "rewritten_superscripts": rep.get("digit_rewritten"),
-                    "skipped": (rep.get("skipped") or [])[:10],
+                    "inserted_citations": rep.get("inserted"),
+                    "reference_list": rep.get("reference_list"),
+                    "skipped": docx_skipped,
                     "parts_changed": rep.get("parts_changed"),
                     "paragraphs": rep.get("paras"),
                     "error": rep.get("error"),
-                    "note": ("只改 word/document.xml 的文本节点，其余成员字节不变；"
-                             "跨 run 的标记如实记为 skipped，不猜。"),
+                    "note": ("只改 word/document.xml；新增上标使用真实 w:vertAlign run，"
+                             "文献表逐段同步并保留尾部；歧义映射逐项列入 skipped，不猜。"),
                 }
+                insertion_skips = [s for s in docx_skipped if s.get("kind") == "insertion"]
+                reference_skips = [s for s in docx_skipped if s.get("kind") == "reference_sync"]
+                for skip in insertion_skips:
+                    ctx["uncertainties"].append({
+                        "kind": "docx_insertion_unmapped",
+                        "occ_id": skip.get("occ_id"),
+                        "detail": (f"DOCX 未能在原偏移 {skip.get('at')} 安全插入 "
+                                   f"{skip.get('occ_id')}：{skip.get('reason')}"),
+                        "impact": "revised_manuscript.md 中的该新增引用未同步到 DOCX，需人工定位",
+                    })
+                for skip in reference_skips:
+                    ctx["uncertainties"].append({
+                        "kind": "docx_reference_sync_incomplete",
+                        "detail": "DOCX 文献表未安全同步：" + str(skip.get("reason")),
+                        "impact": "DOCX 文献表可能与重排/去重后的 final_text 不一致，需人工核对",
+                    })
+                if rep.get("error") or insertion_skips or reference_skips:
+                    if ctx.get("status") == "success":
+                        ctx["status"] = "partial"
+                    if ctx.get("case_status") == "complete":
+                        ctx["case_status"] = "incomplete"
+                    note = (f"DOCX 回写不完整：插入跳过 {len(insertion_skips)}，"
+                            f"文献表同步失败 {len(reference_skips)}")
+                    ctx["status_reason"] = ((ctx.get("status_reason") or "") + "；" + note).strip("；")
                 if rep.get("error"):
                     ctx["uncertainties"].append({
                         "kind": "docx_rewrite_failed",
@@ -1248,7 +1288,8 @@ def _finish(ctx, out_dir, contract, extra, work_dir):
     ])
     if ms_ext == ".docx":
         lim.append({"kind": "docx_rewrite_limited",
-                    "detail": "DOCX 只回写可安全定位的引用文本节点；跨 run 或歧义标记列入 skipped，"
+                    "detail": "DOCX 只回写可由原抽取偏移唯一定位的引用；新增上标为真实 superscript run，"
+                              "文献表按段落同步且保留尾部/附录；复杂 run 或歧义映射列入 skipped 与 uncertainty，"
                               "其余 ZIP part 保持不变"})
 
     # 只报告脚本自身的实测成本，不把 Agent 时间或平台白板成本混进来。

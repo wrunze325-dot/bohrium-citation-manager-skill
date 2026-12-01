@@ -18,11 +18,11 @@ python3 /skills/weekly-skill/scripts/selftest.py --json                 # 机器
 
 | 项 | 值 |
 |---|---|
-| 用例总数 | **34** |
-| 通过 | **34** |
+| 用例总数 | **37** |
+| 通过 | **37** |
 | 失败 | 0 |
-| 正向用例 | 18 / 18 |
-| 缺陷用例 | 16 / 16 |
+| 正向用例 | 20 / 20 |
+| 缺陷用例 | 17 / 17 |
 | 退出码 | 0 |
 
 ## 3. 正向用例（正确输入必须得到正确结果）
@@ -47,6 +47,8 @@ python3 /skills/weekly-skill/scripts/selftest.py --json                 # 机器
 | `P16_nested_output_contract` | 嵌套契约生成真实嵌套对象；点号兼容键与嵌套值一致，无未满足字段 |
 | `P17_semantic_audit_status_decoupled` | 语义缺失/拒绝可见，但不覆盖已通过的机械交付状态 |
 | `P18_agent_decisions_change_manuscript` | `apply_judgments.py` 将 support 实际插入、no_support 撤销自动插入；保真通过 |
+| `P19_docx_gap_insertion_and_refs` | DOCX 强匹配补引同时写入 MD/DOCX；文献表同步，附录、段落属性及非文档 part 保留 |
+| `P20_docx_inserted_dialect_runs` | 新增上标为真实 `vertAlign` run；author-year 与同段多偏移插入正确 |
 
 ## 4. 缺陷用例（错误输入必须被识别，不能静默通过）
 
@@ -68,6 +70,7 @@ python3 /skills/weekly-skill/scripts/selftest.py --json                 # 机器
 | `D14_fullwidth_and_cnki` | CNKI 字段式导出 + 全角 `［1］` | 题名解析正确；全角标记被识别 |
 | `D15_result_serializable` | — | `result.json` 可重新解析且含全部契约字段与 `case_id` |
 | `D16_tex_no_list_append` | LaTeX 用 `\bibliography{}` | **不往 .tex 追加文献表**（会破坏文档）；`\end{document}` 保留；如实说明文献表由 `.bib` 生成 |
+| `D17_docx_unmapped_insertion_honest` | 新增引用落在复杂 run，无法安全映射 | 写入 `skipped + uncertainty`，状态降级，不静默报 success |
 
 ## 5. 这套自测抓到过的真实缺陷（保留记录）
 
@@ -102,4 +105,9 @@ python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adv
 四个修复为：非法 record_id 不再误撤基线插入；LaTeX 正文与 BibTeX 共用原键；
 author-year 新增引用实际落稿；`answer.md` 不再嵌入可变耗时。所有夹具均为合成机制测试，
 不用于证明真实文献语义支持。摘要见 `tests/adversarial_report.json`，完整证据由上述命令生成。
+
+后续 DOCX 专项红队另行证实：v5/v8 均会把自动新增引用写进 MD 却漏出 DOCX，且仍报 success。
+蓝队新增原偏移到段落/run 的安全映射、真实上标 run 和文献表逐段同步；修复后独立探针确认
+MD/DOCX 均含新增 `[1]`，文献表同步成功，既有编号/上标控制组不回退。复杂或歧义结构由 D17
+验证为显式跳过与状态降级。
 

@@ -74,7 +74,7 @@ open /app/output/report.md        # 人读报告
 
 ```bash
 python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st
-# 当前随包报告：34/34（18 个正向 + 16 个缺陷注入）
+# 当前随包报告：37/37（20 个正向 + 17 个缺陷注入）
 python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/advant
 # 独立红蓝对抗：9/9（初次 5/9 → 修复后 9/9）
 ```

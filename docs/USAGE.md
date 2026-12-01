@@ -138,4 +138,4 @@ python3 "$S/run_all.py" --input /in --out /out \
 - 改判据：同时改 `scripts/dedupe_library.py` 与 `resources/dedupe_rules.json`。
 - 改样式：同时改 `scripts/cite_lib.py` 的 `_render_*` 与 `resources/styles.json`。
 - 加方言：同时改 `scripts/scan_manuscript.py` 的识别正则与 `render_marker` 的重写模板。
-- 每次改动后跑 `python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st`，当前必须 34/34；再跑 `python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/advant`，当前必须 9/9。新增用例后同步更新 `tests/` 报告与本文数量。
+- 每次改动后跑 `python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st`，当前必须 37/37；再跑 `python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/advant`，当前必须 9/9。新增用例后同步更新 `tests/` 报告与本文数量。

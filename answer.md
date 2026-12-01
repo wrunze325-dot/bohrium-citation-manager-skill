@@ -95,9 +95,9 @@
 
 ### 1.7 可靠体验
 
-- **缺陷注入自测 34 个用例 = 16 个刻意注入缺陷 + 18 个正向**（`tests/selftest_report.json`）。
-- 独立红蓝对抗初次 5/9，修复非法 ID、LaTeX 键、author-year 落稿和运行幂等后复验 **9/9**
-  （`tests/adversarial_report.json`；可用 `scripts/adversarial_test.py` 重跑）。
+- **缺陷注入自测 37 个用例 = 17 个刻意注入缺陷 + 20 个正向**（`tests/selftest_report.json`）。
+- 独立红蓝对抗初次 5/9，修复非法 ID、LaTeX 键、author-year 落稿和运行幂等后复验 **9/9**；
+  另有 DOCX 专项红队发现“新增引用只进 MD、不进 DOCX”，修复后由 P19/P20/D17 和独立探针复验。
   只做正向等于没测——一个永远返回 ok 的核验器也能过全部正向用例。
 - 这套自测抓到过 10 个真实缺陷，其中一次是「扫描结果没写回，在 0 个引用点上通过了 24/24 检查并报 success」，
   现由 C01b「扫描未空转」blocking 拦住。
@@ -120,8 +120,8 @@
 | `resources/` 5 个 | 去重判据、引用方言目录、样式模板、格式映射、字段字典 |
 | `docs/` 5 份 | USAGE / METHOD / QA / LIMITS / SELFTEST |
 | `examples/` 5 个 | 合成的最小调用示例（**非**正式案例） |
-| `tests/selftest_report.json` | 最近一次自测报告（34/34） |
-| `tests/adversarial_report.json` | 红蓝对抗摘要（初次 5/9，修复后 9/9） |
+| `tests/selftest_report.json` | 最近一次自测报告（37/37） |
+| `tests/adversarial_report.json` | 红蓝对抗摘要（9 项全过，另含 DOCX 专项探针） |
 
 ## 3. 边界与未验证项
 
@@ -138,7 +138,7 @@
 
 ```bash
 # 平台会把本目录安装为 /skills/weekly-skill；脚本不依赖 cwd，从任意目录调用均可
-python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st   # 期望 34/34
+python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st   # 期望 37/37
 python3 /skills/weekly-skill/scripts/run_all.py --input /input --work /app/work --out /app/output
 ```
 
