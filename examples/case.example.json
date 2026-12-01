@@ -1,0 +1,22 @@
+{
+ "case_id": "example-sparseroute",
+ "source": {
+  "title": "Sparse-Token Routing for Efficient Sequence Transduction",
+  "authors": ["Elena Vasquez", "Tomas Bruckner", "Wei-Ming Hsu"],
+  "year": 2022,
+  "material": "sample_source.md"
+ },
+ "coverage": {"scope": "full_text"},
+ "language": "zh",
+ "citation_style": "numeric",
+ "constraints": {
+  "language": "zh",
+  "citation_style": "numeric",
+  "venue": "（示例：不针对任何真实期刊）"
+ },
+ "output_contract": {
+  "required": ["sections", "provenance", "citation_audit", "groups", "gaps",
+               "contributions", "coverage", "status", "uncertainties"]
+ },
+ "note": "本 case 是**合成示例**，用于说明输入形态与端到端流程；不是平台固定案例，也不是任何真实论文的成绩记录。"
+}

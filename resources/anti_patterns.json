@@ -1,0 +1,49 @@
+{
+ "schema": "intro-related-work/anti_patterns/v1",
+ "purpose": "题面点名的四类失败在词面上的可见信号。命中只做「提示」，不自动判失败——有具体数据支撑时这些词是合法的。",
+ "filler_patterns": [
+  "近年来[，,、\\s]*(随着|伴随|由于).{0,40}(发展|进步|提升|兴起)",
+  "(随着|伴随)[^。；]{0,30}(快速发展|迅猛发展|日益普及|广泛应用|不断提高)[，,]",
+  "(受到|引起了)(广泛|极大|高度)(关注|重视)",
+  "具有(重要|重大)(的)?(意义|价值|作用)",
+  "(在当今|如今|当前)(社会|时代|信息时代|大数据时代)",
+  "it is (widely|well) (known|recognized) that",
+  "in recent years[^.]{0,60}(has|have)[^.]{0,40}(attracted|received)[^.]{0,20}attention",
+  "with the (rapid|fast)\\s+(development|growth|advance)\\s+of",
+  "plays? an? (important|vital|crucial|key) role in",
+  "has become a hot (topic|research area)",
+  "more and more (researchers|scholars|attention)",
+  "随着.{0,20}(发展|普及|提升)，.{0,20}(越来越|日益)"
+ ],
+ "causal_upgrade": {
+  "note": "原文只说相关/伴随，稿里说成因果 → 语义复核项 R12",
+  "source_markers": ["correlat", "associated", "co-occur", "linked to", "related to", "相关", "伴随"],
+  "target_markers": ["causes", "caused by", "leads to", "results in", "due to",
+                     "because of", "gives rise to", "导致", "造成", "引起", "归因于"]
+ },
+ "modality_upgrade": {
+  "note": "原文 hedged（may/suggest），稿里写成断言 → 语义复核项 R11",
+  "source_markers": ["may", "might", "could", "suggest", "appear", "seem", "likely",
+                     "possibly", "potentially", "可能", "或许", "似乎", "有望"],
+  "target_markers": ["demonstrates", "proves", "establishes", "confirms", "shows that",
+                     "guarantees", "证明", "表明", "证实", "必然"]
+ },
+ "chronological_enumeration": {
+  "note": "相关工作退化成逐篇铺陈的判据：一段里几乎每句只谈一篇工作，且没有同维度对照",
+  "rule": "single_work_sentences / total_sentences >= 0.8 且 无跨工作比较句 → S21"
+ },
+ "meta_sentences": {
+  "note": "元话语句不是贡献条目",
+  "patterns": [
+   "^(our |the )?contributions? (are|is)\\b",
+   "are (as follows|threefold|twofold)",
+   "we (organi[sz]e|structure) (the|this) (paper|work)",
+   "the rest of (the|this) (paper|work)",
+   "本文(的)?贡献", "如下所示"
+  ]
+ },
+ "dangling_reference": {
+  "note": "正文引了但条目不存在 / 条目存在但正文没引 —— 前者是 H07，后者只提示",
+  "severity": {"dangling": "review", "uncited": "hint"}
+ }
+}

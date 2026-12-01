@@ -1,0 +1,46 @@
+{
+ "schema": "intro-related-work/group_dimensions/v1",
+ "note": "题面只给了三种分组维度（问题设定 / 方法路线 / 数据与评价）加上一个结果口径；不要发明更多维度，否则比较无法横向对齐。",
+ "dimensions": {
+  "problem_setting": {
+   "label": "问题设定",
+   "meaning": "各工作把问题定义成什么、解决哪个场景、输入输出是什么",
+   "keywords": ["task", "problem", "setting", "scenario", "application",
+                "任务", "问题", "场景", "设定"],
+   "compare_on": "同一任务下各自的建模假设与适用场景",
+   "example_sentence_shape": "X 与 Y 都把问题定义为……，区别在于 X 假设……，Y 不要求……"
+  },
+  "method_route": {
+   "label": "方法路线",
+   "meaning": "技术路线与机制：改了什么组件、为什么这样改",
+   "keywords": ["model", "network", "architecture", "approach", "method", "algorithm",
+                "framework", "strategy", "based", "using",
+                "方法", "模型", "网络", "框架", "算法", "路线"],
+   "compare_on": "同一机制维度上各自的取舍（表达力 / 计算量 / 可并行度）",
+   "example_sentence_shape": "X 与 Y 都依赖……，但 X 为了……付出……代价，Y 则以……换取……"
+  },
+  "data_and_eval": {
+   "label": "数据与评价",
+   "meaning": "用哪些数据、如何评价、指标口径是否可比",
+   "keywords": ["dataset", "corpus", "benchmark", "evaluation", "metric",
+                "data", "test", "数据集", "语料", "评测", "指标", "基准"],
+   "compare_on": "数据集/指标/评测协议是否可比，结论在什么条件下成立",
+   "example_sentence_shape": "X 在……上报告……，Y 在……上报告……，两者指标口径不同，不能直接比较"
+  },
+  "result_regime": {
+   "label": "结果口径",
+   "meaning": "报告的结果处在什么区间、达到什么水平",
+   "keywords": ["improve", "outperform", "accuracy", "performance", "efficiency",
+                "latency", "speed", "提升", "准确", "性能", "效率"],
+   "compare_on": "同一指标下的量级与代价（速度/精度/成本）",
+   "example_sentence_shape": "在相同预算下 X 报告……，Y 报告……，差距主要来自……"
+  }
+ },
+ "grouping_rules": [
+  "组的成员来自目标论文自己的路线描述句（同句提及的工作归一组），不由关键词聚类决定最终分组",
+  "确定性脚本只产出候选组与候选名；最终路线名可由 group_labels.json 覆盖，但必须能在原文里找到该措辞",
+  "一组至少 2 篇工作，且至少 1 条跨工作比较句，才算 ok；单篇只能写单工作评述（single_work）",
+  "同一工作只进一个组；无法归组的被引工作在覆盖表里标 excluded 并写原因，不硬塞",
+  "禁止按年份排序形成组；年代叙事只允许作为组内的时间背景，不能代替维度"
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "schema": "intro-related-work/field_dictionary/v1",
+ "note": "一名一义。result.json 与各台账里的字段含义只在这里定义一次；脚本按这份字典写，不另立同义词。",
+ "top_level": {
+  "schema": "固定字面量 intro-related-work/result/v1",
+  "case_id": "原样复制 /input/case.json 的 case_id；没有就写 null 并进 uncertainties",
+  "task": "{language, citation_style, audience, venue, scope}：从 case.json 读到的写作约束",
+  "source": "材料与目标论文的元数据、参考文献条数、检测到的引用风格",
+  "sections": "{background, related, gap, contribution} 四部分正文（题面要求的四段结构）",
+  "artifacts": "每个交付文件的绝对路径（md/tex/bib/csv/md 台账）",
+  "provenance": "逐句出处：by_kind 计数 + sentence_map（句子→出处类型→claim/ref→锚点→quote）",
+  "citation_audit": "引用审计：风格、条数、被引/未被引/dangling/顺序/重复/缺字段",
+  "work_cards": "每条被引工作的卡：label、证据角色、状态、是否有描述/局限、元数据与缺字段",
+  "groups": "相关工作路线组：label/维度/成员/状态/是否有跨工作比较/候选名称",
+  "gaps": "空白链：前提（已引文献的限制）+ 推理操作 + 回应贡献",
+  "contributions": "贡献×证据对照：需要的证据种类、已解析指针、结果句、是否对齐",
+  "coverage": "覆盖闭环：以 case scope 与材料全集为分母的 covered/partial/missing/excluded",
+  "verification_summary": "{blocking, review, style} 三层计数",
+  "contract_mapping": "output_contract 每个字段 → 落点 → 是否满足 → 原因",
+  "uncertainties": "材料缺口、解析失败、字段缺失、语言未转换等，逐条写原因与建议动作",
+  "conflicts": "材料内部相互矛盾之处（同一数值两处不同、结论互斥）",
+  "status": "success | partial | failed（判据见 SKILL.md 第 7 节）",
+  "status_reason": "为什么是这个状态；partial/failed 必写",
+  "handoff": "{mode, files, human_review}：下一手/人工复核要看什么"
+ },
+ "sentence": {
+  "text": "稿中的句子（引用已按目标风格渲染）",
+  "part": "background | related | gap | contribution",
+  "prov_kind": "paper_fact（原文有锚点）| cited_claim（关于他人工作，带 ref key）| author_judgment（本稿推理/连接句）",
+  "claims": "支撑该句的论断 id（claim_id，来自 claims.json）",
+  "refs": "该句指向的文献 key（refs.json 的 R01…）",
+  "pid": "锚点段落 id（anchors.csv）",
+  "quote": "从该段落逐字复制的连续原文（gate H04 逐字比对）",
+  "numbers": "句中数字字面量（gate H09 逐个回溯）",
+  "negation/hedge/causal/correl": "布尔标记：为 R11/R12/R13 的语义复核提供依据",
+  "role": "段落内角色：connective / route_limitation / derived_gap / agent_draft …",
+  "pointer_annotation": "贡献句后追加的证据指针注解（如「(§3.2)」）"
+ },
+ "claim": {
+  "claim_id": "K001…（本次运行内唯一）",
+  "type": "background | related | gap | contribution",
+  "seed": "原文种子句（可逐字回链）",
+  "evidence": "[{kind: quote|ref|section|figure|table|equation|number|result_sentence, …}]",
+  "evidence_role": "primary（原文在手）| secondary（本文对他人工作的转述）| bibliography_only（只有条目）",
+  "polarity": "affirm | negate（是否定就不得丢）",
+  "modality": "asserted | hedged（may/suggest 不得升级）",
+  "status": "admitted | rejected（准入结果）",
+  "reject_reason": "rejected 时必写为什么"
+ },
+ "work_card": {
+  "work_id": "W_R01…",
+  "evidence_role": "primary: 该工作原文也在材料里；secondary: 只有目标论文对它的描述；bibliography_only: 只有条目",
+  "status": "primary_verified | secondary_only | unverified",
+  "described_as": "[{sid,pid,page,quote}] 目标论文如何描述它（逐字）",
+  "limitations": "{quote,…} 材料里对该工作的限制描述；没有就是 null",
+  "metadata": "{authors,year,title,venue,doi,arxiv,type,raw,missing}"
+ },
+ "group": {
+  "group_id": "G01…",
+  "label": "路线名（默认由确定性短语抽取给出，可由 group_labels.json 覆盖）",
+  "label_source": "deterministic | agent",
+  "dimension": "problem_setting | method_route | data_and_eval | result_regime",
+  "member_keys": "该组覆盖的文献 key",
+  "cross_work_sentences": "同一句里谈了两个以上工作的句子（这就是「同维度比较」的证据）",
+  "status": "ok（≥2 工作且有跨工作比较）| single_work | needs_comparison",
+  "context_limitation_sentences": "同段落里紧跟其后的限制/难点句（路线级局限）"
+ },
+ "gap_chain": {
+  "gap_id": "P001…",
+  "source": "paper_gap_sentence（原文自述空白）| route_derived（从路线组限制推导）",
+  "gap_kind": "derived | self_novelty（「据我们所知/首次」，必须带范围限定）",
+  "operation": "shared_limitation | uncovered_setting | conflicting_results",
+  "premises": "[{ref_key, work_label, limitation, has_limitation_quote}]",
+  "response_contribution_ids": "本文哪条贡献回应它；空 = 未匹配（R17）",
+  "needs_scope_bound": "首创声明为 true：不得写成「学界从未研究」"
+ },
+ "contribution_row": {
+  "needs": "按贡献类型要求的证据：method→section/equation；empirical→figure/table/number/result_sentence；data→section/table/number；theory→equation/section",
+  "pointers": "解析到的结构指针；resolved=false 的不算证据",
+  "result_sentences": "结果/讨论章节里数值可回溯的句子",
+  "aligned": "needs 与已解析证据种类有交集（gate H10 的最低要求）"
+ },
+ "coverage_item": {
+  "item": "部分名 / scope 项 / 文献 key / 缺失字段",
+  "kind": "part | scope | work | field",
+  "status": "covered | partial | missing | excluded",
+  "reason": "为什么是这个状态（excluded 必须写原因，不静默漏）"
+ },
+ "severity": {
+  "blocking": "H 级：可机械判定且必须修，否则不得交付 success",
+  "review": "R 级：机器只能给清单，结论需人工",
+  "style": "S 级：只提示，不阻断"
+ }
+}

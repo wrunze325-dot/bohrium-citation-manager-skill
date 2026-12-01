@@ -1,0 +1,46 @@
+{
+ "schema": "intro-related-work/citation_styles/v1",
+ "note": "只做**格式**渲染与编号一致性检查，不联网核验条目真实性。style 由 cite_ledger 依正文引用点形态判定，也可由 case.json 指定。",
+ "styles": {
+  "numeric": {
+   "detect": "正文出现 [12] / [3,5] / [2–4] 形态的引用点",
+   "in_text": "[n]",
+   "renumber": "按稿内首次出现顺序重编号；cite_order.json 记录 新编号 → ref key",
+   "reference_list": "[n] 原始条目原文（不重排字段，避免编造顺序）",
+   "bibtex_key": "r<idx>（小写）"
+  },
+  "author_year": {
+   "detect": "正文出现 (Smith et al., 2020) / (Smith and Jones, 2019) 形态",
+   "in_text": "(第一作者 et al., 年)（作者 <3 且无 et al. 时用 第一作者 and 第二作者）",
+   "missing_year": "年缺失写 n.d.，不猜年份",
+   "renumber": "不重编号；引用按作者姓氏",
+   "reference_list": "第一作者 et al. 年 + 原始条目"
+  },
+  "bibtex": {
+   "detect": "正文出现 \\cite{...}",
+   "in_text": "\\cite{key1,key2}（key 与 references.bib 一致）",
+   "renumber": "不重编号（BibTeX 由样式文件排序）",
+   "reference_list": "references.bib"
+  }
+ },
+ "field_requirements": {
+  "authors": "至少第一作者姓氏；作者段识别不到就 null + missing=['authors']",
+  "year": "取条目里出版项段的 4 位年份；找不到就 null + missing=['year']",
+  "title": "作者段之后的第一个实质段落；找不到就 null + missing=['title']",
+  "venue": "会议/期刊/预印本标识段；arXiv 条目可有 venue，也可以只有 arxiv 编号",
+  "doi": "原样提取，只去尾部标点；不做在线存在性核验",
+  "arxiv": "原样提取编号；带 vN 时另存 arxiv_version"
+ },
+ "honesty_rules": [
+  "缺字段写 null 并进 missing；不得用「常见作者名/常见期刊」补",
+  "同一工作在不同位置年份冲突 → 进 conflicts，不擅自选一边",
+  "条目被正文引用但解析不到 → dangling（H07，review 级）",
+  "条目存在但正文未引用 → uncited（hint，不影响交付；不得当已引工作转述）"
+ ],
+ "gbt7714_map": {
+  "note": "GB/T 7714 类型标识用于判定条目类型，不用于生成完整著录格式",
+  "J": "journal", "C": "conference", "M": "book", "D": "thesis",
+  "R": "report", "N": "newspaper", "P": "patent", "S": "standard",
+  "A": "book_chapter", "EB/OL": "web", "DB/OL": "web"
+ }
+}

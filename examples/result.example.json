@@ -1,0 +1,983 @@
+{
+ "schema": "intro-related-work/result/v1",
+ "case_id": "example-sparseroute",
+ "task": {
+  "language": "zh",
+  "draft_language": "zh",
+  "source_language": "en",
+  "translation": {
+   "required": true,
+   "target": "zh",
+   "applied": 24,
+   "missing": 0,
+   "todo": "translation_todo.json"
+  },
+  "citation_style": "numeric",
+  "audience": "",
+  "venue": "（示例：不针对任何真实期刊）",
+  "scope": "full_text"
+ },
+ "source": {
+  "primary_material": "/input/sample_source.md",
+  "materials": [
+   {
+    "mid": "m1",
+    "role": "target",
+    "path": "/input/sample_source.md",
+    "sha256": "b75128a2dad9906acddd7b3964073fb90f2652d8d48cef39994c8530d6dc164b",
+    "kind": "text",
+    "pages": 1,
+    "backend": "text",
+    "status": "ok",
+    "parse_rc": 0,
+    "title": "Sparse-Token Routing for Efficient Sequence Transduction",
+    "year": 2021,
+    "doi": null,
+    "arxiv": "1705.03122",
+    "stats": {
+     "n_sections": 8,
+     "n_paragraphs": 23,
+     "n_body": 23,
+     "n_captions": 0,
+     "chars": 5622,
+     "est_tokens": 2555,
+     "n_figures": 0,
+     "n_tables": 0,
+     "n_equations": 0,
+     "n_references": 7,
+     "roles_present": [
+      "abstract",
+      "conclusion",
+      "intro",
+      "method",
+      "references",
+      "related",
+      "result"
+     ],
+     "core_roles_missing": []
+    },
+    "dir": "mats/m1"
+   }
+  ],
+  "primary_title": "Sparse-Token Routing for Efficient Sequence Transduction",
+  "primary_year": 2021,
+  "reference_count": 7,
+  "citation_style_detected": "numeric"
+ },
+ "sections": {
+  "background": {
+   "title": "研究背景",
+   "text": "基于稠密注意力的序列转换模型，其计算量随序列长度的平方增长。 长序列对编码器-解码器模型而言始终代价高昂。 稠密注意力的开销随序列长度的平方增长，这同时限制了批大小与单张加速器上可训练的最大长度。 循环编码器避开了二次项，但只能逐 token 处理 [1]。 其顺序性使得同一个样本内部无法并行，序列一长，内存限制又会迫使批次变短。 因此本文要问：在注意力之前加一层路由，能否降低二次开销而不带来可测量的翻译质量损失。",
+   "n_paragraphs": 1,
+   "n_sentences": 6
+  },
+  "related": {
+   "title": "相关工作",
+   "text": "已有工作可归为 3 条技术路线，下面按问题设定与方法路线分组比较。 循环编码器-解码器模型 [1] 及其双向变体 [2] 把序列转换确立为一个学习问题，在短序列上仍有竞争力。\n\nConvS2S 与 ByteNet 等卷积编码器 [3] 以及空洞卷积编码器 [4] 都能并行计算所有位置，并且都缩短了顺序路径。 卷积编码器 [3] 去掉了循环、并行计算所有位置，但关联两个远距离位置所需的运算量随距离增长，使长程依赖的学习代价变高。 然而，连接两个位置所需的运算量仍随距离增长——ConvS2S 为线性、ByteNet 为对数——因此长程依赖依然昂贵。\n\n高斯路由进一步稳定了分配 [5]，但这两类方法都只作用于前馈块；注意力计算本身仍是稠密的，二次项依旧存在。 专家混合层 [6] 与高斯路由 [5] 都能在不按比例增加算力的前提下提升容量，并且都稳定了 token 到专家的分配。 稀疏专家混合层把每个 token 路由到一部分前馈块，在不按比例增加算力的前提下提升了容量 [6]。 两条路线都没有改变注意力计算本身，因此二次项依然存在。",
+   "n_paragraphs": 3,
+   "n_sentences": 9
+  },
+  "gap": {
+   "title": "研究空白",
+   "text": "据我们所知，尚无工作在注意力计算之前对 token 做路由。 就循环编码器这条路线，原文指出「Their sequential nature precludes parallelisation within an example, and memory limits force short batches when sequences are long」[1, 2]。 就卷积编码器这条路线，原文指出「However, the number of operations required to connect two positions still grows with their distance, linearly for ConvS2S and logarithmically for ByteNet, so long-range dependencies remain costly」[3, 4]。 就专家混合层这条路线，原文指出「Neither line of work changes the attention computation itself, so the quadratic term remains」[6, 5]。 综合上述路线级限制，本文要解决的具体问题由此确定。",
+   "n_paragraphs": 1,
+   "n_sentences": 5
+  },
+  "contribution": {
+   "title": "贡献",
+   "text": "我们提出 SparseRoute：一层在注意力之前把每个 token 分配给一小组专家的路由层，从而降低长序列训练的开销。 (§3) 第一，我们给出 SparseRoute，一个 token 级路由器，为每个位置从 16 个注意力专家中选出 4 个，见第 3 节。 (§3) 第二，我们在 WMT 2021 英德任务上表明 SparseRoute 达到 27.9 BLEU，同时训练速度是稠密基线的 1.8 倍，见表 1。 (§3) 第三，我们表明同一路由器可迁移到摘要任务：在 GovReport 上 ROUGE-L 提升 2.4 个点，见第 5 节。 (§5)",
+   "n_paragraphs": 1,
+   "n_sentences": 4
+  }
+ },
+ "artifacts": {
+  "draft_md": "/app/output/introduction_related_work.md",
+  "draft_tex": "/app/output/introduction_related_work.tex",
+  "references_bib": "/app/output/references.bib",
+  "sentence_map_csv": "/app/output/sentence_map.csv",
+  "citation_audit_csv": "/app/output/citation_audit.csv",
+  "group_matrix_md": "/app/output/group_matrix.md",
+  "gap_map_md": "/app/output/gap_map.md",
+  "contribution_map_csv": "/app/output/contribution_map.csv",
+  "coverage_csv": "/app/output/coverage.csv",
+  "change_log_json": "/app/output/change_log.json",
+  "report_md": "/app/output/report.md",
+  "verification_json": "/app/output/verification.json",
+  "verify_report_md": "/app/output/verify_report.md",
+  "draft_json": "/app/output/draft.json",
+  "claims_json": "/app/output/claims.json",
+  "refs_json": "/app/output/refs.json"
+ },
+ "provenance": {
+  "tier": "A",
+  "n_sentences": 24,
+  "by_kind": {
+   "paper_fact": 13,
+   "cited_claim": 6,
+   "author_judgment": 5
+  },
+  "sentence_map": [
+   {
+    "sentence": "基于稠密注意力的序列转换模型，其计算量随序列长度的平方增长。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K002"
+    ],
+    "refs": [],
+    "pid": "p002",
+    "page": 1,
+    "quote": "Sequence transduction models based on dense attention scale quadratically with sequence length.",
+    "numbers": []
+   },
+   {
+    "sentence": "长序列对编码器-解码器模型而言始终代价高昂。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K003"
+    ],
+    "refs": [],
+    "pid": "p003",
+    "page": 1,
+    "quote": "Long sequences remain expensive for encoder-decoder models.",
+    "numbers": []
+   },
+   {
+    "sentence": "稠密注意力的开销随序列长度的平方增长，这同时限制了批大小与单张加速器上可训练的最大长度。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K004"
+    ],
+    "refs": [],
+    "pid": "p003",
+    "page": 1,
+    "quote": "The cost of dense attention grows with the square of the sequence length, which limits both the batch size and the maximum length that can be trained on a single accelerator.",
+    "numbers": []
+   },
+   {
+    "sentence": "循环编码器避开了二次项，但只能逐 token 处理 [1]。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K001"
+    ],
+    "refs": [
+     "R01"
+    ],
+    "pid": "p004",
+    "page": 1,
+    "quote": "Recurrent encoders avoid the quadratic term but process tokens one step at a time [1].",
+    "numbers": [
+     "1"
+    ]
+   },
+   {
+    "sentence": "其顺序性使得同一个样本内部无法并行，序列一长，内存限制又会迫使批次变短。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K005"
+    ],
+    "refs": [],
+    "pid": "p004",
+    "page": 1,
+    "quote": "Their sequential nature precludes parallelisation within an example, and memory limits force short batches when sequences are long.",
+    "numbers": []
+   },
+   {
+    "sentence": "因此本文要问：在注意力之前加一层路由，能否降低二次开销而不带来可测量的翻译质量损失。",
+    "part": "background",
+    "kind": "paper_fact",
+    "claims": [
+     "K006"
+    ],
+    "refs": [],
+    "pid": "p006",
+    "page": 1,
+    "quote": "We therefore ask whether a routing layer placed ahead of attention can reduce the quadratic cost without a measurable loss in translation quality.",
+    "numbers": []
+   }
+  ],
+  "note": "每个句子都记录出处类型：paper_fact（原文有锚点）、cited_claim（关于他人工作，带 ref key）、author_judgment（本文/本稿的推理或连接句）。",
+  "sentence_map_truncated": "示例件只保留前 6 条，实跑共 24 条"
+ },
+ "citation_audit": {
+  "style": "numeric",
+  "n_refs": 7,
+  "checks": {
+   "n_cited": 7,
+   "n_uncited": 0,
+   "n_dangling": 0,
+   "order_ok": false,
+   "duplicates": [],
+   "year_conflicts": [],
+   "missing_fields": {},
+   "year_range": [
+    2014,
+    2021
+   ]
+  }
+ },
+ "work_cards": {
+  "R01": {
+   "label": "Sutskever (2014)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": false,
+   "metadata": {
+    "year": 2014,
+    "title": "Sequence to sequence learning with neural networks",
+    "venue": "In Advances in Neural Information Processing Systems, 2014",
+    "doi": null,
+    "arxiv": null,
+    "missing": []
+   }
+  },
+  "R02": {
+   "label": "Gehring (2017)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": true,
+   "metadata": {
+    "year": 2017,
+    "title": "Convolutional sequence to sequence learning",
+    "venue": "arXiv preprint arXiv:1705.03122, 2017",
+    "doi": null,
+    "arxiv": "1705.03122",
+    "missing": []
+   }
+  },
+  "R03": {
+   "label": "Shazeer (2017)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": false,
+   "metadata": {
+    "year": 2017,
+    "title": "Outrageously large neural networks: The sparsely-gated mixture-of-experts layer",
+    "venue": "arXiv preprint arXiv:1701.06538, 2017",
+    "doi": null,
+    "arxiv": "1701.06538",
+    "missing": []
+   }
+  },
+  "R04": {
+   "label": "Zuo (2021)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": true,
+   "metadata": {
+    "year": 2021,
+    "title": "Gaussian routing for mixture-of-experts layers",
+    "venue": "arXiv preprint arXiv:2104.01234, 2021",
+    "doi": null,
+    "arxiv": "2104.01234",
+    "missing": []
+   }
+  },
+  "R05": {
+   "label": "Mendes (2020)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": false,
+   "metadata": {
+    "year": 2020,
+    "title": "Long-document summarisation with sparse attention",
+    "venue": "In Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing, 2020",
+    "doi": null,
+    "arxiv": null,
+    "missing": []
+   }
+  },
+  "R06": {
+   "label": "Bahdanau (2014)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": false,
+   "metadata": {
+    "year": 2014,
+    "title": "Neural machine translation by jointly learning to align and translate",
+    "venue": "arXiv preprint arXiv:1409.0473, 2014",
+    "doi": null,
+    "arxiv": "1409.0473",
+    "missing": []
+   }
+  },
+  "R07": {
+   "label": "Oord (2016)",
+   "evidence_role": "secondary",
+   "status": "secondary_only",
+   "has_description": true,
+   "has_limitation": false,
+   "metadata": {
+    "year": 2016,
+    "title": "WaveNet: A generative model for raw audio",
+    "venue": "arXiv preprint arXiv:1609.03499, 2016",
+    "doi": null,
+    "arxiv": "1609.03499",
+    "missing": []
+   }
+  }
+ },
+ "groups": [
+  {
+   "group_id": "G01",
+   "label": "recurrent encoders",
+   "dimension": "method_route",
+   "members": [
+    "R01",
+    "R06"
+   ],
+   "status": "ok",
+   "has_cross_work_comparison": true,
+   "label_candidates": [
+    "recurrent encoder-decoder",
+    "bidirectional variants",
+    "recurrent encoders",
+    "remain competitive",
+    "quadratic term"
+   ]
+  },
+  {
+   "group_id": "G02",
+   "label": "convolutional encoders",
+   "dimension": "method_route",
+   "members": [
+    "R02",
+    "R07"
+   ],
+   "status": "ok",
+   "has_cross_work_comparison": true,
+   "label_candidates": [
+    "dilated convolutional encoders",
+    "convolutional encoders",
+    "long-range dependencies",
+    "dilated convolutional",
+    "operations needed"
+   ]
+  },
+  {
+   "group_id": "G03",
+   "label": "mixture-of-experts layer",
+   "dimension": "method_route",
+   "members": [
+    "R03",
+    "R04"
+   ],
+   "status": "ok",
+   "has_cross_work_comparison": true,
+   "label_candidates": [
+    "mixture-of-experts layer",
+    "gaussian routing schemes",
+    "mixture-of-experts layers route",
+    "attention computation itself",
+    "mixture-of-experts layers"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "gap_id": "P014",
+   "claim_id": "K014",
+   "source": "paper_gap_sentence",
+   "gap_kind": "self_novelty",
+   "needs_scope_bound": true,
+   "statement": "To the best of our knowledge, no prior work routes tokens before the attention computation itself.",
+   "sid": "T0012",
+   "pid": "p006",
+   "page": 1,
+   "operation": "uncovered_setting",
+   "operation_label": "未覆盖场景",
+   "premises": [],
+   "n_premises": 0,
+   "n_premises_with_limitation": 0,
+   "response_contribution_ids": [
+    "K016"
+   ],
+   "response_score": 0.053,
+   "status": "ok",
+   "contrast_groups": [
+    "G01",
+    "G02",
+    "G03"
+   ]
+  },
+  {
+   "gap_id": "P002",
+   "claim_id": null,
+   "source": "route_derived",
+   "gap_kind": "derived",
+   "statement": "路线组 G01（recurrent encoders）在原文描述中附带0 条成员局限与 2 条路线级限制",
+   "sid": null,
+   "pid": null,
+   "page": null,
+   "operation": "shared_limitation",
+   "operation_label": "共同限制",
+   "premises": [
+    {
+     "ref_key": "R01",
+     "work_id": "W_R01",
+     "work_label": "Sutskever (2014)",
+     "limitation": null,
+     "has_limitation_quote": false
+    },
+    {
+     "ref_key": "R06",
+     "work_id": "W_R06",
+     "work_label": "Bahdanau (2014)",
+     "limitation": null,
+     "has_limitation_quote": false
+    }
+   ],
+   "n_premises": 2,
+   "n_premises_with_limitation": 0,
+   "route_limitation_sentences": [
+    {
+     "sid": "T0008",
+     "pid": "p004",
+     "page": 1,
+     "quote": "Their sequential nature precludes parallelisation within an example, and memory limits force short batches when sequences are long."
+    },
+    {
+     "sid": "T0019",
+     "pid": "p008",
+     "page": 1,
+     "quote": "Their limitation is structural: the encoder cannot compute position t before position t-1, so parallelisation inside an example is impossible."
+    }
+   ],
+   "group_id": "G01",
+   "response_contribution_ids": [
+    "K016"
+   ],
+   "response_score": 0.036,
+   "status": "ok",
+   "contrast_groups": [
+    "G01"
+   ]
+  },
+  {
+   "gap_id": "P003",
+   "claim_id": null,
+   "source": "route_derived",
+   "gap_kind": "derived",
+   "statement": "路线组 G02（convolutional encoders）在原文描述中附带1 条成员局限与 1 条路线级限制",
+   "sid": null,
+   "pid": null,
+   "page": null,
+   "operation": "shared_limitation",
+   "operation_label": "共同限制",
+   "premises": [
+    {
+     "ref_key": "R02",
+     "work_id": "W_R02",
+     "work_label": "Gehring (2017)",
+     "limitation": {
+      "sid": "T0009",
+      "pid": "p004",
+      "page": 1,
+      "quote": "Convolutional encoders [2] remove the recurrence and compute all positions in parallel, but the number of operations needed to relate two distant positions grows with their distance, which makes long-range dependencies expensive to learn.",
+      "support": "secondary"
+     },
+     "has_limitation_quote": true
+    },
+    {
+     "ref_key": "R07",
+     "work_id": "W_R07",
+     "work_label": "Oord (2016)",
+     "limitation": null,
+     "has_limitation_quote": false
+    }
+   ],
+   "n_premises": 2,
+   "n_premises_with_limitation": 1,
+   "route_limitation_sentences": [
+    {
+     "sid": "T0021",
+     "pid": "p009",
+     "page": 1,
+     "quote": "However, the number of operations required to connect two positions still grows with their distance, linearly for ConvS2S and logarithmically for ByteNet, so long-range dependencies remain costly."
+    }
+   ],
+   "group_id": "G02",
+   "response_contribution_ids": [],
+   "response_score": 0.0,
+   "status": "needs_response",
+   "contrast_groups": [
+    "G02"
+   ]
+  },
+  {
+   "gap_id": "P004",
+   "claim_id": null,
+   "source": "route_derived",
+   "gap_kind": "derived",
+   "statement": "路线组 G03（mixture-of-experts layer）在原文描述中附带1 条成员局限与 1 条路线级限制",
+   "sid": null,
+   "pid": null,
+   "page": null,
+   "operation": "shared_limitation",
+   "operation_label": "共同限制",
+   "premises": [
+    {
+     "ref_key": "R03",
+     "work_id": "W_R03",
+     "work_label": "Shazeer (2017)",
+     "limitation": null,
+     "has_limitation_quote": false
+    },
+    {
+     "ref_key": "R04",
+     "work_id": "W_R04",
+     "work_label": "Zuo (2021)",
+     "limitation": {
+      "sid": "T0011",
+      "pid": "p005",
+      "page": 1,
+      "quote": "Gaussian routing schemes further stabilise the assignment [4], yet both approaches operate on the feed-forward block only; the attention computation itself stays dense, so the quadratic term remains.",
+      "support": "secondary"
+     },
+     "has_limitation_quote": true
+    }
+   ],
+   "n_premises": 2,
+   "n_premises_with_limitation": 1,
+   "route_limitation_sentences": [
+    {
+     "sid": "T0023",
+     "pid": "p010",
+     "page": 1,
+     "quote": "Neither line of work changes the attention computation itself, so the quadratic term remains."
+    }
+   ],
+   "group_id": "G03",
+   "response_contribution_ids": [
+    "K015"
+   ],
+   "response_score": 0.062,
+   "status": "ok",
+   "contrast_groups": [
+    "G03"
+   ]
+  }
+ ],
+ "contributions": [
+  {
+   "claim_id": "K015",
+   "kind_hint": "method",
+   "needs": [
+    "section",
+    "equation"
+   ],
+   "statement": "We propose SparseRoute, a routing layer that assigns each token to a small set of experts before attention, reducing the cost of long-sequence training.",
+   "sid": "T0003",
+   "page": 1,
+   "pointers": [
+    {
+     "kind": "section",
+     "target": "§3",
+     "sid": "S4",
+     "title": "3 Method",
+     "resolved": true,
+     "basis": "role=method 章节存在"
+    }
+   ],
+   "result_sentences": [
+    {
+     "sid": "T0031",
+     "pid": "p014",
+     "page": 1,
+     "quote": "SparseRoute reaches 27.9 BLEU on WMT 2021 English-to-German, against 27.6 for the dense baseline, while requiring 1.8 times less training time.",
+     "numbers": [
+      "27.9",
+      "2021",
+      "27.6",
+      "1.8"
+     ]
+    }
+   ],
+   "satisfied_kinds": [
+    "section",
+    "result_sentence"
+   ],
+   "aligned": true,
+   "status": "aligned"
+  },
+  {
+   "claim_id": "K016",
+   "kind_hint": "method",
+   "needs": [
+    "section",
+    "equation"
+   ],
+   "statement": "First, we introduce SparseRoute, a token-level router that selects four of sixteen attention experts per position, described in Section 3.",
+   "sid": "T0015",
+   "page": 1,
+   "pointers": [
+    {
+     "kind": "section",
+     "target": "§3",
+     "raw": "Section 3",
+     "resolved": true,
+     "title": "3 Method",
+     "sid": "S4"
+    }
+   ],
+   "result_sentences": [],
+   "satisfied_kinds": [
+    "section"
+   ],
+   "aligned": true,
+   "status": "aligned"
+  },
+  {
+   "claim_id": "K017",
+   "kind_hint": "empirical",
+   "needs": [
+    "figure",
+    "table",
+    "number",
+    "result_sentence"
+   ],
+   "statement": "Second, we show on WMT 2021 English-to-German that SparseRoute reaches 27.9 BLEU while training 1.8 times faster than the dense baseline, reported in Table 1.",
+   "sid": "T0016",
+   "page": 1,
+   "pointers": [
+    {
+     "kind": "table",
+     "target": "Table 1",
+     "raw": "Table 1",
+     "resolved": false,
+     "aid": null,
+     "page": null
+    },
+    {
+     "kind": "section",
+     "target": "§3",
+     "sid": "S4",
+     "title": "3 Method",
+     "resolved": true,
+     "basis": "role=method 章节存在"
+    }
+   ],
+   "result_sentences": [
+    {
+     "sid": "T0029",
+     "pid": "p013",
+     "page": 1,
+     "quote": "We train on WMT 2021 English-to-German with 4.5 million sentence pairs and evaluate with detokenised BLEU.",
+     "numbers": [
+      "2021",
+      "4.5"
+     ]
+    },
+    {
+     "sid": "T0031",
+     "pid": "p014",
+     "page": 1,
+     "quote": "SparseRoute reaches 27.9 BLEU on WMT 2021 English-to-German, against 27.6 for the dense baseline, while requiring 1.8 times less training time.",
+     "numbers": [
+      "27.9",
+      "2021",
+      "27.6",
+      "1.8"
+     ]
+    }
+   ],
+   "satisfied_kinds": [
+    "section",
+    "result_sentence"
+   ],
+   "aligned": true,
+   "status": "aligned"
+  },
+  {
+   "claim_id": "K018",
+   "kind_hint": "empirical",
+   "needs": [
+    "figure",
+    "table",
+    "number",
+    "result_sentence"
+   ],
+   "statement": "Third, we show that the same router transfers to summarisation, improving ROUGE-L by 2.4 points on GovReport as reported in Section 5.",
+   "sid": "T0017",
+   "page": 1,
+   "pointers": [
+    {
+     "kind": "section",
+     "target": "§5",
+     "raw": "Section 5",
+     "resolved": true,
+     "title": "5 Results",
+     "sid": "S6"
+    },
+    {
+     "kind": "section",
+     "target": "§3",
+     "sid": "S4",
+     "title": "3 Method",
+     "resolved": true,
+     "basis": "role=method 章节存在"
+    }
+   ],
+   "result_sentences": [
+    {
+     "sid": "T0032",
+     "pid": "p015",
+     "page": 1,
+     "quote": "On GovReport the same router improves ROUGE-L from 34.1 to 36.5, a gain of 2.4 points.",
+     "numbers": [
+      "34.1",
+      "36.5",
+      "2.4"
+     ]
+    },
+    {
+     "sid": "T0034",
+     "pid": "p016",
+     "page": 1,
+     "quote": "The router transfers across tasks, and the gains hold when the capacity factor is varied between 1.0 and 1.5.",
+     "numbers": [
+      "1.0",
+      "1.5"
+     ]
+    }
+   ],
+   "satisfied_kinds": [
+    "section",
+    "result_sentence"
+   ],
+   "aligned": true,
+   "status": "aligned"
+  }
+ ],
+ "coverage": {
+  "denominator": {
+   "parts": 4,
+   "scope_items": 0,
+   "works_total": 7,
+   "works_cited_by_target": 7,
+   "recent_cut_year": 2019,
+   "field_gaps": 0
+  },
+  "items": [
+   {
+    "item": "研究背景",
+    "kind": "part",
+    "id": "background",
+    "source": "题面固定的四部分",
+    "status": "covered",
+    "reason": "6 条背景/问题论断有原文锚点"
+   },
+   {
+    "item": "相关工作",
+    "kind": "part",
+    "id": "related",
+    "source": "题面固定的四部分",
+    "status": "covered",
+    "reason": "3 个路线组，其中 3 组满足「≥2 工作 + 跨工作比较」"
+   },
+   {
+    "item": "研究空白",
+    "kind": "part",
+    "id": "gap",
+    "source": "题面固定的四部分",
+    "status": "covered",
+    "reason": "1 条空白论断，均有引用前提"
+   },
+   {
+    "item": "贡献",
+    "kind": "part",
+    "id": "contribution",
+    "source": "题面固定的四部分",
+    "status": "covered",
+    "reason": "4 条贡献论断进入准入"
+   },
+   {
+    "item": "R01",
+    "kind": "work",
+    "id": "R01",
+    "label": "Sequence to sequence learning with neural networks",
+    "classes": [],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   },
+   {
+    "item": "R02",
+    "kind": "work",
+    "id": "R02",
+    "label": "Convolutional sequence to sequence learning",
+    "classes": [],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   },
+   {
+    "item": "R03",
+    "kind": "work",
+    "id": "R03",
+    "label": "Outrageously large neural networks: The sparsely-gated mixt…",
+    "classes": [],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   },
+   {
+    "item": "R04",
+    "kind": "work",
+    "id": "R04",
+    "label": "Gaussian routing for mixture-of-experts layers",
+    "classes": [
+     "recent"
+    ],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   },
+   {
+    "item": "R05",
+    "kind": "work",
+    "id": "R05",
+    "label": "Long-document summarisation with sparse attention",
+    "classes": [
+     "recent"
+    ],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "在目标论文中被引用，但未进入路线分组（可在稿中作为背景引用或明确排除）"
+   },
+   {
+    "item": "R06",
+    "kind": "work",
+    "id": "R06",
+    "label": "Neural machine translation by jointly learning to align and…",
+    "classes": [],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   },
+   {
+    "item": "R07",
+    "kind": "work",
+    "id": "R07",
+    "label": "WaveNet: A generative model for raw audio",
+    "classes": [],
+    "source": "本文参考文献全集",
+    "status": "covered",
+    "reason": "已进入某一路线组"
+   }
+  ],
+  "summary": {
+   "total": 11,
+   "covered": 11,
+   "partial": 0,
+   "missing": 0,
+   "excluded": 0
+  }
+ },
+ "verification_summary": {
+  "blocking": 0,
+  "review": 2,
+  "style": 0
+ },
+ "uncertainties": [],
+ "conflicts": [],
+ "change_log": "artifacts/change_log_json",
+ "next_actions": [],
+ "contract_mapping": {
+  "sections": {
+   "target": "sections",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "provenance": {
+   "target": "provenance",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "citation_audit": {
+   "target": "citation_audit",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "groups": {
+   "target": "groups",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "gaps": {
+   "target": "gaps",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "contributions": {
+   "target": "contributions",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "coverage": {
+   "target": "coverage",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "status": {
+   "target": "status",
+   "satisfied": true,
+   "reason": "",
+   "empty": false
+  },
+  "uncertainties": {
+   "target": "uncertainties",
+   "satisfied": true,
+   "reason": "",
+   "empty": true
+  }
+ },
+ "contract_fields": [
+  "sections",
+  "provenance",
+  "citation_audit",
+  "groups",
+  "gaps",
+  "contributions",
+  "coverage",
+  "status",
+  "uncertainties"
+ ],
+ "status": "success",
+ "status_reason": "硬门全部通过；语义复核项已列入 handoff.human_review",
+ "handoff": {
+  "mode": "editable_manuscript",
+  "files": [
+   "introduction_related_work.md",
+   "introduction_related_work.tex",
+   "references.bib",
+   "sentence_map.csv",
+   "report.md"
+  ],
+  "human_review": [
+   "R17: 空白链不完整"
+  ]
+ },
+ "_example": {
+  "note": "这是**合成示例**（虚构作者与数值）在 examples/sample_source.md 上的真实运行结果，用于说明 result.json 的字段形态；不是任何平台固定案例，也不是成绩记录。",
+  "generated_from": "examples/sample_source.md + examples/case.example.json",
+  "how_to_reproduce": "python3 scripts/run_all.py --input examples --work /tmp/w --out /tmp/o --case examples/case.example.json"
+ }
+}

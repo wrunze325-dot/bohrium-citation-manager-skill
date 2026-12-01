@@ -1,0 +1,36 @@
+{
+ "schema": "intro-related-work/translations/v1",
+ "note": "示例译文（合成论文，仅供演示译文层）。规则：数字与引用编号逐字保留；引号内的原文 quote 保留英文，不翻译。",
+ "target_language": "zh",
+ "sentences": {
+  "S0001": "基于稠密注意力的序列转换模型，其计算量随序列长度的平方增长。",
+  "S0002": "长序列对编码器-解码器模型而言始终代价高昂。",
+  "S0003": "稠密注意力的开销随序列长度的平方增长，这同时限制了批大小与单张加速器上可训练的最大长度。",
+  "S0004": "循环编码器避开了二次项，但只能逐 token 处理 [1]。",
+  "S0005": "其顺序性使得同一个样本内部无法并行，序列一长，内存限制又会迫使批次变短。",
+  "S0006": "因此本文要问：在注意力之前加一层路由，能否降低二次开销而不带来可测量的翻译质量损失。",
+  "S0007": "已有工作可归为 3 条技术路线，下面按问题设定与方法路线分组比较。",
+  "S0008": "循环编码器-解码器模型 [1] 及其双向变体 [2] 把序列转换确立为一个学习问题，在短序列上仍有竞争力。",
+  "S0009": "ConvS2S 与 ByteNet 等卷积编码器 [3] 以及空洞卷积编码器 [4] 都能并行计算所有位置，并且都缩短了顺序路径。",
+  "S0010": "卷积编码器 [3] 去掉了循环、并行计算所有位置，但关联两个远距离位置所需的运算量随距离增长，使长程依赖的学习代价变高。",
+  "S0011": "然而，连接两个位置所需的运算量仍随距离增长——ConvS2S 为线性、ByteNet 为对数——因此长程依赖依然昂贵。",
+  "S0012": "高斯路由进一步稳定了分配 [5]，但这两类方法都只作用于前馈块；注意力计算本身仍是稠密的，二次项依旧存在。",
+  "S0013": "专家混合层 [6] 与高斯路由 [5] 都能在不按比例增加算力的前提下提升容量，并且都稳定了 token 到专家的分配。",
+  "S0014": "稀疏专家混合层把每个 token 路由到一部分前馈块，在不按比例增加算力的前提下提升了容量 [6]。",
+  "S0015": "两条路线都没有改变注意力计算本身，因此二次项依然存在。",
+  "S0016": "据我们所知，尚无工作在注意力计算之前对 token 做路由。",
+  "S0017": "就循环编码器这条路线，原文指出「Their sequential nature precludes parallelisation within an example, and memory limits force short batches when sequences are long」[1, 2]。",
+  "S0018": "就卷积编码器这条路线，原文指出「However, the number of operations required to connect two positions still grows with their distance, linearly for ConvS2S and logarithmically for ByteNet, so long-range dependencies remain costly」[3, 4]。",
+  "S0019": "就专家混合层这条路线，原文指出「Neither line of work changes the attention computation itself, so the quadratic term remains」[6, 5]。",
+  "S0020": "综合上述路线级限制，本文要解决的具体问题由此确定。",
+  "S0021": "我们提出 SparseRoute：一层在注意力之前把每个 token 分配给一小组专家的路由层，从而降低长序列训练的开销。",
+  "S0022": "第一，我们给出 SparseRoute，一个 token 级路由器，为每个位置从 16 个注意力专家中选出 4 个，见第 3 节。",
+  "S0023": "第二，我们在 WMT 2021 英德任务上表明 SparseRoute 达到 27.9 BLEU，同时训练速度是稠密基线的 1.8 倍，见表 1。",
+  "S0024": "第三，我们表明同一路由器可迁移到摘要任务：在 GovReport 上 ROUGE-L 提升 2.4 个点，见第 5 节。"
+ },
+ "lead_ins": {
+  "LEAD_G01": "循环编码器",
+  "LEAD_G02": "卷积编码器",
+  "LEAD_G03": "专家混合层"
+ }
+}
