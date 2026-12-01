@@ -68,13 +68,14 @@ open /app/output/report.md        # 人读报告
 - 不联网核验 DOI 存在性/撤稿状态；
 - 不凭标题猜内容来断言"支撑/不支撑"，只给候选与清单；
 - DOCX 交付 `revised_manuscript.docx`，并尽可能由真实 Office 渲染器生成 PDF 与首页 PNG；跨 run 无法安全定位的标记列入 `skipped`；
+- 主流程即使出现未预期异常，也会落盘 `status=failed` 的 `result.json`、完整契约字段与原因；入口正常返回只代表失败结果已保存；
 - 语义正确性由 Agent 对全部已有引用—文献对和缺引论断逐条复核，覆盖不足会列入 `semantic_coverage.missing`。
 
 ## 自测
 
 ```bash
 python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st
-# 当前随包报告：37/37（20 个正向 + 17 个缺陷注入）
+# 当前随包报告：38/38（20 个正向 + 18 个缺陷注入）
 python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/advant
 # 独立红蓝对抗：9/9（初次 5/9 → 修复后 9/9）
 ```

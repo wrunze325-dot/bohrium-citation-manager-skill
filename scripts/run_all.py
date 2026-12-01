@@ -1494,6 +1494,49 @@ def _sha_file(path):
 
 # --------------------------------------------------------------------------- #
 
+def _emergency_failure(args, exc):
+    """未预期异常也要留下可读、可评的部分结果，而不是让评测入口直接崩溃。"""
+    os.makedirs(args.out, exist_ok=True)
+    os.makedirs(args.work, exist_ok=True)
+    try:
+        case, task_md, notes = read_case(args.input)
+    except Exception:
+        case, task_md, notes = {}, "", ["case_read_failed_in_emergency_handler"]
+    contract = None
+    for key in ("output_contract", "outputContract", "contract", "required_outputs"):
+        if isinstance(case.get(key), (dict, list)):
+            contract = case[key]
+            break
+    detail = f"{type(exc).__name__}: {exc}"
+    ctx = {
+        "case_id": (case.get("case_id") or case.get("id") or case.get("caseId")
+                    or case.get("task_id")),
+        "status": "failed", "case_status": "failed",
+        "status_reason": "主流程未预期异常；已保留失败结果与契约字段：" + detail,
+        "case_status_reason": detail,
+        "parse": {"overall": "failed", "manuscript": "unknown", "library": "unknown"},
+        "records": [], "occurrences": [], "bindings": {}, "plan": {},
+        "task": {"task_md_present": bool(task_md), "emergency_failure": True},
+        "source": {"input_dir": os.path.abspath(args.input), "case_notes": notes},
+        "uncertainties": [{"kind": "unhandled_pipeline_exception", "detail": detail,
+                           "impact": "本次只能交付失败状态和已落盘材料，需按 run_log.txt 排查"}],
+        "limitations": [{"kind": "emergency_partial",
+                         "detail": "异常终止；未生成的稿件、文献表和核验结果不得视为已完成"}],
+    }
+    result = build_result(ctx, contract=contract)
+    log = ("citation-manager emergency failure\n" + detail + "\n\n" +
+           traceback.format_exc())
+    artifacts = write_outputs(args.out, result, {
+        "answer.md": ("# 引用管理运行失败\n\n本次主流程发生未预期异常：`" + detail +
+                      "`。`result.json` 已保留 case_id、契约字段和不确定性；不得视为成功。\n"),
+        "report.md": "# 引用与参考文献整理报告\n\n**status=failed**。\n\n" + detail + "\n",
+        "run_log.txt": log,
+    })
+    result["artifacts"] = artifacts
+    safe_json_dump(result, os.path.join(args.out, "result.json"))
+    return result
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="引用与参考文献整理流水线")
     ap.add_argument("--input", default="/input")
@@ -1515,12 +1558,17 @@ def main(argv=None):
     if args.judgments:
         import semantic as _semantic
         agent_judgments = _semantic.read_judgments(args.judgments)
-    ctx = run(args.input, args.work, args.out,
-              cli_style=args.target_style, cli_mode=args.mode,
-              uncited_policy=args.uncited, dry_run=args.dry_run,
-              target_dialect=args.target_dialect,
-              rebuild_list=not args.no_rebuild_list,
-              agent_judgments=agent_judgments)
+    try:
+        ctx = run(args.input, args.work, args.out,
+                  cli_style=args.target_style, cli_mode=args.mode,
+                  uncited_policy=args.uncited, dry_run=args.dry_run,
+                  target_dialect=args.target_dialect,
+                  rebuild_list=not args.no_rebuild_list,
+                  agent_judgments=agent_judgments)
+    except Exception as exc:
+        # 返回 0 只表示“失败结果已成功落盘”，result.status 仍明确为 failed。
+        # 这样评测能读取诚实部分结果，而不是仅看到宿主 RuntimeError。
+        ctx = _emergency_failure(args, exc)
     v = ctx.get("verify") or {}
     print(json.dumps({
         "status": ctx.get("status"),

@@ -100,6 +100,7 @@ description: "把一份真实稿件与一份真实文献库整理成可交付的
 | 去重没合上 | 查 `duplicates.pairs[].evidence.blocked_by`（护栏） |
 | 插入候选分数不够 | 进 `insertion.skipped` 写原因，不硬插 |
 | 保真比对失败 | C13 blocking，`case_status` 降级，不得写 success |
+| 主流程出现未预期异常 | 紧急写入 `result.json`（`status=failed`、case_id、契约字段、原因）和 `run_log.txt`；入口返回 0 只表示失败结果已落盘 |
 | LaTeX 用 `\bibliography` | 不往 `.tex` 追加文献表，只更新 `.bib` 与绑定 |
 
 ## 输入与交付格式（别把"可编辑的稿件"降级成纯文本）

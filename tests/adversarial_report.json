@@ -35,6 +35,12 @@
   },
   "covered_by_selftests": ["P19_docx_gap_insertion_and_refs", "P20_docx_inserted_dialect_runs", "D17_docx_unmapped_insertion_honest"]
  },
+ "runtime_failure_probe": {
+  "attack": "D18_unexpected_exception_still_delivers",
+  "injected_error": "RuntimeError: red-team injected unexpected failure",
+  "status": "PASS",
+  "observed": "result.json 保留 case_id、完整契约字段与失败原因；status=failed；run_log.txt 和 answer.md 存在；入口返回 0 表示失败结果已落盘"
+ },
  "reproduce": [
   "python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial",
   "python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/citation_selftest"

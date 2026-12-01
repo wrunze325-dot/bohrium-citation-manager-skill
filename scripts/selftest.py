@@ -1317,6 +1317,38 @@ def d17():
         shutil.rmtree(root, ignore_errors=True)
 
 
+@case("D18_unexpected_exception_still_delivers", "defect",
+      "主流程注入未预期 RuntimeError：仍落盘 case_id、完整契约、失败原因，入口不崩溃")
+def d18():
+    root = tempfile.mkdtemp(prefix="cit_")
+    original_run = run_all.run
+    try:
+        d = make_case(root, "d18", {"manuscript.md": "# 异常注入\n\n正文[1]。\n"})
+        def injected_failure(*args, **kwargs):
+            raise RuntimeError("red-team injected unexpected failure")
+        run_all.run = injected_failure
+        out = os.path.join(d, "out")
+        rc = run_all.main(["--input", os.path.join(d, "input"),
+                           "--work", os.path.join(d, "work"), "--out", out])
+        need(rc == 0, f"异常结果落盘后入口应正常返回，实际 rc={rc}")
+        result_path = os.path.join(out, "result.json")
+        need(os.path.isfile(result_path), "未生成 emergency result.json")
+        with open(result_path, encoding="utf-8") as fh:
+            res = json.load(fh)
+        need(res.get("status") == "failed" and res.get("case_status") == "failed",
+             f"异常被误报为非 failed: {res.get('status')}")
+        need(res.get("case_id") == "d18", f"case_id 丢失: {res.get('case_id')}")
+        need("red-team injected unexpected failure" in (res.get("status_reason") or ""),
+             "失败原因未写入 status_reason")
+        need(res.get("contract_fields") and not res.get("contract_unmet"),
+             f"紧急结果未满足契约字段: {res.get('contract_unmet')}")
+        need(os.path.isfile(os.path.join(out, "run_log.txt")) and
+             os.path.isfile(os.path.join(out, "answer.md")), "缺少异常人读报告或日志")
+    finally:
+        run_all.run = original_run
+        shutil.rmtree(root, ignore_errors=True)
+
+
 # --------------------------------------------------------------------------- #
 
 def main(argv=None):

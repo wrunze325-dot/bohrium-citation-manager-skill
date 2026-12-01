@@ -88,7 +88,7 @@ PY
 
 ```bash
 python3 /skills/weekly-skill/scripts/selftest.py --out /tmp/st
-# 期望：37/37 passed（positive 20/20, defect 17/17）
+# 期望：38/38 passed（positive 20/20, defect 18/18）
 python3 /skills/weekly-skill/scripts/selftest.py --json
 python3 /skills/weekly-skill/scripts/adversarial_test.py --out /tmp/citation_adversarial
 # 独立红蓝对抗期望：9/9 PASS，0 INVALID

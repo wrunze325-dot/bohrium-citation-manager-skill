@@ -1,7 +1,7 @@
 {
  "schema": "citation/selftest/v1",
- "total": 37,
- "passed": 37,
+ "total": 38,
+ "passed": 38,
  "failed": 0,
  "all_passed": true,
  "positive": {
@@ -9,8 +9,8 @@
   "passed": 20
  },
  "defect": {
-  "total": 17,
-  "passed": 17
+  "total": 18,
+  "passed": 18
  },
  "results": [
   {
@@ -269,6 +269,13 @@
    "id": "D17_docx_unmapped_insertion_honest",
    "kind": "defect",
    "desc": "DOCX 复杂 run 无法安全映射：插入进入 skipped + uncertainty，状态不得静默成功",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "id": "D18_unexpected_exception_still_delivers",
+   "kind": "defect",
+   "desc": "主流程注入未预期 RuntimeError：仍落盘 case_id、完整契约、失败原因，入口不崩溃",
    "passed": true,
    "detail": ""
   }

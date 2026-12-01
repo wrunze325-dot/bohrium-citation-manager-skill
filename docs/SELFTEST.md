@@ -18,11 +18,11 @@ python3 /skills/weekly-skill/scripts/selftest.py --json                 # 机器
 
 | 项 | 值 |
 |---|---|
-| 用例总数 | **37** |
-| 通过 | **37** |
+| 用例总数 | **38** |
+| 通过 | **38** |
 | 失败 | 0 |
 | 正向用例 | 20 / 20 |
-| 缺陷用例 | 17 / 17 |
+| 缺陷用例 | 18 / 18 |
 | 退出码 | 0 |
 
 ## 3. 正向用例（正确输入必须得到正确结果）
@@ -71,6 +71,7 @@ python3 /skills/weekly-skill/scripts/selftest.py --json                 # 机器
 | `D15_result_serializable` | — | `result.json` 可重新解析且含全部契约字段与 `case_id` |
 | `D16_tex_no_list_append` | LaTeX 用 `\bibliography{}` | **不往 .tex 追加文献表**（会破坏文档）；`\end{document}` 保留；如实说明文献表由 `.bib` 生成 |
 | `D17_docx_unmapped_insertion_honest` | 新增引用落在复杂 run，无法安全映射 | 写入 `skipped + uncertainty`，状态降级，不静默报 success |
+| `D18_unexpected_exception_still_delivers` | 主流程被注入未预期 `RuntimeError` | 仍落盘 `case_id`、完整契约、失败原因和日志；`status=failed`，入口不崩溃 |
 
 ## 5. 这套自测抓到过的真实缺陷（保留记录）
 
